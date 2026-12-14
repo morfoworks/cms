@@ -173,12 +173,16 @@ import { seed } from 'virtual:morfoworks-cms';
           color: var(--sui-tertiary-foreground-color);
         }
       }
-      /* Optional: a field Sveltia marks so, or a group whose own fields include a photo (not one nested in a further
-         field, like a section holding that group): the photo is always optional here, but the group itself has to be
-         required, or Sveltia puts an add-tick-box in place of the photo. */
+      /* Optional: a field Sveltia doesn't mark required, unless it is read-only (copied from the first language), which
+         Sveltia leaves unmarked too. A photo's own label is hidden, so a group whose own fields include a photo (not one
+         nested in a further field, like a section holding that group) says it for the photo: Sveltia's mark follows the
+         label straight away, and a read-only photo has its buttons disabled. (:has can't nest, hence `h4 + :not()`.)
+         The group itself has to be required, or Sveltia puts an add-tick-box in place of the photo. */
       body section.field:is(
-          :not(:has(> header .required)),
-          [data-field-type='object']:has(section.field[data-field-type='image']):not(:has(section.field section.field[data-field-type='image']))
+          :not(:has(> header .required, > .field-wrapper [aria-readonly='true'])),
+          [data-field-type='object']:has(section.field[data-field-type='image'] > header > h4 + :not(.required)):not(
+              :has(section.field[data-field-type='image'] :disabled, section.field section.field[data-field-type='image'])
+            )
         )
         > header
         h4::after {
@@ -345,8 +349,13 @@ import { seed } from 'virtual:morfoworks-cms';
               height: 100% !important;
             }
           }
+          /* Out of sight but focusable: Sveltia focuses it when the picture is clicked in the preview, so it rings. */
           & .path {
-            display: none;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
           }
           & > div:last-child {
             position: absolute;
@@ -427,7 +436,7 @@ import { seed } from 'virtual:morfoworks-cms';
         display: none;
       }
       /* List items: no index number and no up/down arrows (drag the handle to reorder, as in Apple's lists);
-         the remaining controls a faint grey, darker while you point at one. A closed item's name is centred under them. */
+         the remaining controls a faint grey, darker while you point at one. */
       body .item > .header {
         & .position,
         & .end > button:not(.ghost) {
@@ -441,9 +450,77 @@ import { seed } from 'virtual:morfoworks-cms';
           color: var(--sui-tertiary-foreground-color);
         }
       }
-      body .item > .item-body > .summary {
-        justify-content: center;
-        text-align: center;
+      /* Each item is a row of an Apple grouped list: its name on the left, its controls on the right (⋮ and × while you
+         point at it, the drag handle, the chevron last). Opened, the row stays on top with the controls where they were,
+         only the chevron turning, and the fields go below. The whole row opens and closes it. Sveltia splits its header
+         into fixed thirds with the name on a line below; here the header's parts and the name share one grid row.
+         Gated on that markup, so a Sveltia that builds items differently keeps its own layout. */
+      body .item:has(> .header > .start > button[aria-expanded]):has(> .item-body) {
+        --row: 40px;
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+        grid-template-rows: var(--row);
+        align-items: center;
+        padding-inline-end: 6px;
+        & > .header {
+          display: contents;
+          & > div {
+            width: auto;
+          }
+          & > .end {
+            grid-area: 1 / 2;
+            position: relative;
+          }
+          & > .center {
+            grid-area: 1 / 3;
+            position: relative;
+          }
+          & > .start {
+            grid-area: 1 / 4;
+          }
+          & > .start > button {
+            & > .icon {
+              display: none;
+            }
+            &::before {
+              content: 'chevron_right';
+              font-family: 'Material Symbols Outlined';
+              font-size: 20px;
+              line-height: 1;
+              transition: rotate 0.25s var(--ease);
+            }
+            &[aria-expanded='true']::before {
+              rotate: 90deg;
+            }
+            &::after {
+              content: '';
+              position: absolute;
+              inset: 0 0 auto;
+              height: var(--row);
+            }
+          }
+        }
+        & > .item-body {
+          grid-area: 2 / 1 / auto / -1;
+        }
+        &:has(> .header > .start > [aria-expanded='false']) > .item-body {
+          grid-area: 1 / 1;
+        }
+        /* The name alone, on one line, where the labels and the text in fields start: no thumbnail (the last child is
+           the text). */
+        & .summary {
+          padding: 0 var(--inset) 0 calc(var(--inset) + var(--sui-focus-ring-width) + 9px);
+          color: var(--sui-primary-foreground-color);
+          font-size: var(--sui-font-size-default);
+          & > :not(:last-child) {
+            display: none;
+          }
+          & > :last-child {
+            -webkit-line-clamp: 1 !important;
+            line-clamp: 1 !important;
+          }
+        }
       }
       /* "Προσθήκη …": plain blue text, like the "Add …" rows of Apple's grouped forms. Apple fills a button grey only
          where it stands alone (the App Store's "Get"); inside a grey card that reads as a second, muddier card.
@@ -998,6 +1075,66 @@ import { seed } from 'virtual:morfoworks-cms';
         const well = target.closest('section.field[data-field-type="image"] :is(.empty, .filled)');
         if (well && !target.closest('button')) well.querySelector<HTMLElement>(photoButton)?.click();
       });
+
+      // Clicking outside a dialog closes it as Escape does (Sveltia's photo picker ignores such clicks), as long as the
+      // press started outside too, so a text selection dragged past its edge doesn't. A dialog's box covers the screen
+      // with its content inside, so outside means on the dialog itself. Alerts (Sveltia's, and ours with no role) wait
+      // for an answer; Sveltia's menus close on their own.
+      let pressed: EventTarget | null = null;
+      addEventListener('pointerdown', (event) => (pressed = event.target), true);
+      addEventListener('click', (event) => {
+        const dialog = event.target as HTMLDialogElement;
+        if (dialog === pressed && dialog.matches('dialog[open][role="dialog"]')) dialog.requestClose();
+      });
+
+      // List items open and close like a disclosure group in Apple's apps: the item eases between its row and its full
+      // height as its fields fade. Sveltia swaps the two at once, so closing holds the click until the item has shrunk to
+      // its row (--row, set only where the row layout applies), and opening holds the item at its row while Sveltia draws
+      // the fields (a frame after they reach the screen), then eases to their height. Clicks meanwhile are dropped.
+      const frame = () => new Promise(requestAnimationFrame);
+      const motion = { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+      let busy = false;
+      let replaying = false;
+      document.addEventListener(
+        'click',
+        async (event) => {
+          const toggle = (event.target as Element).closest<HTMLElement>('.item > .header > .start > [aria-expanded]');
+          const item = toggle?.closest<HTMLElement>('.item');
+          const body = item?.querySelector<HTMLElement>(':scope > .item-body');
+          const row = item && parseFloat(getComputedStyle(item).getPropertyValue('--row'));
+          if (replaying || !toggle || !item || !body || !row || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (busy) return event.stopImmediatePropagation();
+          busy = true;
+          const from = item.offsetHeight;
+          if (toggle.getAttribute('aria-expanded') === 'true') {
+            event.stopImmediatePropagation();
+            item.style.overflow = 'clip';
+            const animations = [
+              item.animate({ height: [`${from}px`, `${row}px`] }, { ...motion, fill: 'forwards' }),
+              body.animate({ opacity: [1, 0] }, { ...motion, fill: 'forwards' }),
+            ];
+            await animations[0].finished;
+            replaying = true;
+            toggle.click();
+            replaying = false;
+            await frame();
+            animations.forEach((animation) => animation.cancel());
+          } else {
+            item.style.height = `${from}px`;
+            body.style.opacity = '0';
+            await frame();
+            await frame();
+            item.style.height = body.style.opacity = '';
+            const to = item.offsetHeight;
+            item.style.overflow = 'clip';
+            body.animate({ opacity: [0, 1] }, motion);
+            await item.animate({ height: [`${from}px`, `${to}px`] }, motion).finished;
+          }
+          item.style.overflow = '';
+          busy = false;
+        },
+        true,
+      );
 
       CMS.registerPreviewTemplate('content', LivePreview);
       CMS.init();
