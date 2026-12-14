@@ -1,0 +1,48 @@
+# Morfoworks CMS
+
+`@morfoworks/cms`: the Sveltia CMS every Morfoworks site uses, as an Astro integration. Each site has its own design; this package is what they share. A site installs it from GitHub by tag and adds it to `astro.config.mjs`:
+
+```js
+// package.json: "@morfoworks/cms": "github:morfoworks/cms#v1.0.0"
+import cms from '@morfoworks/cms';
+integrations: [cms({ locales: ['el', 'en'] })]
+```
+
+The site keeps its own `public/admin/config.yml`: fields, backend, login.
+
+## Files
+
+- `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) as a virtual module, and the Vite plugins.
+- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, no draft backups), restyles Sveltia, and adds the unsaved-changes dialog and photo-field clicks.
+- `preview.ts`: the live preview of the site's real homepage.
+- `words.js`: Sveltia's Greek wording for a client (photos are "εικόνες", pages "Σελίδες").
+- `hooks.js`: the Sveltia selectors `admin.astro` relies on, which the demo's `pnpm test:cms` looks for.
+- `package.json`: pins `@sveltia/cms` to an exact version.
+
+## What a site must provide
+
+- Languages: the first in `locales` is served at `/`, each other under `/<locale>/`.
+- In `config.yml`, a file entry named `content` holding the homepage's fields, which is what gets the live preview.
+- Every client-editable element of the homepage marked with the `data-cms*` attributes listed at the top of `preview.ts`. Plain-text paragraphs split on blank lines, as the preview splits them.
+
+A change to any of these is a major version: its tag message says what each site must change.
+
+## Releasing a change
+
+The demo (`morfoworks/demo`) is the test site: every version reaches it first, the way it will reach a client, through a version bump.
+
+1. Here: commit on a branch and push.
+2. In the demo, on a branch: `pnpm add github:morfoworks/cms#<commit>`, then `pnpm check` and `pnpm test:cms`. Open a PR and try `/admin/` on its Cloudflare preview.
+3. Once both pass: merge here, tag the merged commit (`git tag v1.2.0 && git push origin v1.2.0`), point the demo PR at the tag, and merge it.
+4. Bump `cms-test` the same way, then log in on its site and check that a save reaches its repo: the demo never logs in, so this is the only test of a real login.
+5. Then each client repo: a PR with the bump, `pnpm check` and `pnpm test:cms` if it has one, the Cloudflare build, merge.
+
+The tag is the version: v1.2.1 for a fix, v1.3.0 for something new, v2.0.0 when a site must change something.
+
+## Upgrading Sveltia
+
+Change the pin in `package.json` and release as above. If the demo's hook check fails, it names what Sveltia renamed: fix that selector in `admin.astro` and in `hooks.js`. pnpm refuses package versions younger than its minimum release age, so a site installing a brand-new Sveltia either waits until it is old enough or lists it under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`.
+
+## Trying a change locally
+
+In a site: `pnpm add file:<path to this repo>` (it copies the files, so run it again after each change), then go back to the tag before committing.

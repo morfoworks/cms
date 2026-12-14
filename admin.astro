@@ -1,0 +1,849 @@
+---
+// Sveltia CMS on /admin/, added by the integration (index.js). Sveltia reads ./config.yml: the site's public/admin/config.yml.
+import { seed } from 'virtual:morfoworks-cms';
+---
+
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Διαχείριση</title>
+    <!-- The demo fills each visitor's in-browser test repo from this manifest. -->
+    {seed && <link rel="cms-seed-url" href={seed} />}
+    <script is:inline>
+      // Sveltia reads its preferences on import, so this runs first.
+      // It follows the browser's language: start clients in Greek, only on a first visit, so a language picked later in
+      // the CMS settings sticks (Sveltia saves English as "auto", which an English browser keeps).
+      // No draft backups, on every visit. Leaving the editor asks to save or not (below); a backup would bring back
+      // changes the client chose not to save, after a notice saying the backup "αποθηκεύτηκε", which reads as saved.
+      // Closing the tab gets the browser's own prompt.
+      {
+        const key = 'sveltia-cms.prefs';
+        let prefs;
+        try {
+          prefs = JSON.parse(localStorage.getItem(key));
+        } catch {}
+        if (!prefs || typeof prefs !== 'object') prefs = { locale: 'el' };
+        localStorage.setItem(key, JSON.stringify({ ...prefs, useDraftBackup: false }));
+      }
+    </script>
+    <style is:global>
+      /* Sveltia has no setting for the editor layout: form fixed on the left, preview takes the rest, no swap or drag.
+         Its panes carry an inline flex basis, hence !important. The demo's `pnpm test:cms` checks this still applies. */
+      .resizable-pane-group:has([data-mode='preview']) > .resizable-pane:has([data-mode='edit']) {
+        order: -1;
+        flex: 0 0 min(650px, 50%) !important;
+      }
+      .resizable-pane-group:has([data-mode='edit']) > .resizable-pane:has([data-mode='preview']) {
+        order: 1;
+        flex: 1 1 0 !important;
+      }
+      .resizable-pane-group:has([data-mode='edit']) > .resizable-handle {
+        pointer-events: none;
+      }
+      .swap-button {
+        display: none !important;
+      }
+
+      /* A calmer editor in the spirit of Apple's grouped forms: system font, system blue, borderless cards, soft filled fields.
+         Mostly Sveltia's own theme variables; high-contrast mode is left as Sveltia made it.
+         `html:root` outranks Sveltia's theme blocks, `body` its component styles. */
+      html:root:not([data-contrast='more']) {
+        --sui-font-family-default: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'Source Sans 3', system-ui, sans-serif;
+        --sui-control-medium-border-radius: 8px;
+        --sui-button-small-border-radius: 6px;
+        --sui-textbox-border-radius: 8px;
+        --sui-textbox-border-width: 1px;
+        --sui-focus-ring-color: rgb(from var(--sui-primary-accent-color) r g b / 45%);
+        /* Apple's ease-out for things that appear (menus, alerts, new list items). */
+        --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+        &[data-theme='light'] {
+          --sui-primary-accent-color: #007aff;
+          --sui-textbox-background-color: #fff;
+          --sui-textbox-border-color: rgb(0 0 0 / 10%);
+          --fill: rgb(118 118 128 / 12%);
+          --fill-hover: rgb(118 118 128 / 18%);
+        }
+        &[data-theme='dark'] {
+          --sui-primary-accent-color: #0a84ff;
+          --sui-textbox-background-color: rgb(118 118 128 / 18%);
+          --sui-textbox-border-color: rgb(255 255 255 / 6%);
+          --fill: rgb(118 118 128 / 24%);
+          --fill-hover: rgb(118 118 128 / 32%);
+        }
+      }
+      body * {
+        scrollbar-width: thin;
+      }
+      /* No machine translation: the client writes each language themselves. Sveltia offers it on every field and by
+         the language tabs; its buttons are known only by their label. */
+      body button:is([aria-label^='Μετάφραση'], [aria-label^='Translat']) {
+        display: none;
+      }
+      /* Sveltia makes fields and full-width buttons fill their row with `width: stretch`, which Firefox doesn't know yet
+         (it has its own `-moz-available`), so there they shrank to about 20 letters. */
+      @supports not (width: stretch) {
+        body .sui:is(.text-input, .text-area, .number-input, .password-input, .secret-input, .search-bar, .button).flex:not([hidden]) {
+          width: -moz-available;
+        }
+      }
+      /* The text cursor only where you can type; labels and hints stay selectable but show the arrow. */
+      body,
+      body .selectable-text {
+        cursor: default;
+      }
+      body :is(textarea, [contenteditable='true'], input:is(:not([type]), [type='text'], [type='email'], [type='url'], [type='tel'], [type='search'], [type='number'])) {
+        cursor: text;
+      }
+      /* List items and grouped fields (each opening-hours row, "Στοιχεία επιχείρησης"): tinted cards instead of boxes,
+         a card inside a card one step deeper. Opaque, because a list's sticky toolbars paint the card's colour (--surface). */
+      body :is(.item, .field-wrapper > .wrapper) {
+        --surface: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+        /* Inset of everything inside a card: fields and the item's own controls share one edge on each side. */
+        --inset: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--surface);
+        & :is(.item, .field-wrapper > .wrapper) {
+          --surface: color-mix(in srgb, #767680 15%, var(--sui-primary-background-color));
+        }
+        & .toolbar {
+          background: var(--surface);
+        }
+        & > .header {
+          background: none;
+        }
+        /* A grouped field's card has no lone collapse arrow on top (it still shows when collapsed, to reopen it). */
+        &.expanded:has(> .header) {
+          padding-block: 6px;
+          & > .header {
+            display: none;
+          }
+        }
+        & section.field {
+          padding: 8px var(--inset);
+          &::after {
+            display: none;
+          }
+        }
+      }
+      /* Top-level fields a little tighter too: the editor shares the screen with the preview. */
+      body .content > section.field {
+        padding-block: 12px;
+      }
+      /* Two levels, like Apple's grouped forms: a section title above each card, small grey field labels inside it.
+         No asterisks on required fields (most are), a quiet "Optional" on the rest; Sveltia still refuses to save an
+         empty required field and says why. Labels and hints start where the text inside a field starts (8px padding
+         + 1px border), not at its rounded edge. */
+      body section.field > header {
+        /* Label close to its own field: the ⋮ menu no longer sets the header's height. */
+        height: auto;
+        margin-bottom: 4px;
+        & h4 {
+          padding-inline-start: 9px;
+          font-size: var(--sui-font-size-default);
+          font-weight: 600;
+          color: var(--sui-primary-foreground-color);
+        }
+        & .menu-button {
+          margin-block: -4px;
+          transition: opacity 0.2s;
+        }
+        & .required {
+          display: none;
+        }
+        & h4::after {
+          margin-inline-start: 6px;
+          font-weight: var(--sui-font-weight-normal);
+          color: var(--sui-tertiary-foreground-color);
+        }
+      }
+      /* Optional: a field Sveltia marks so, or a group whose own fields include a photo (not one nested in a further
+         field, like a section holding that group): the photo is always optional here, but the group itself has to be
+         required, or Sveltia puts an add-tick-box in place of the photo. */
+      body section.field:is(
+          :not(:has(> header .required)),
+          [data-field-type='object']:has(section.field[data-field-type='image']):not(:has(section.field section.field[data-field-type='image']))
+        )
+        > header
+        h4::after {
+        content: var(--optional);
+      }
+      :root {
+        --optional: 'Προαιρετικό';
+      }
+      html[lang|='en'] {
+        --optional: 'Optional';
+      }
+      /* A field's ⋮ (undo changes, reset, clear) is rarely needed: with a mouse it shows only while you point at or
+         edit that field, as macOS reveals row actions on hover. Touch screens keep it visible. */
+      @media (hover: hover) {
+        body section.field > header .menu-button:not(:focus-visible, [aria-expanded='true']) {
+          opacity: 0;
+        }
+        body section.field:is(:hover, :focus-within):not(:has(:is(section.field, .item):is(:hover, :focus-within))) > header .menu-button {
+          opacity: 1;
+        }
+      }
+      body :is(.item, .field-wrapper > .wrapper) section.field > header h4 {
+        font-size: var(--sui-font-size-small);
+        font-weight: 500;
+        color: var(--sui-secondary-foreground-color);
+      }
+      /* Hint right under its field; no empty footer space when there is none. */
+      body section.field .field-wrapper + .footer {
+        margin-top: 2px;
+        &:not(:has(*)) {
+          display: none;
+        }
+        & .hint {
+          margin-top: 0;
+          padding-inline-start: 9px;
+        }
+      }
+      /* Photos, like Apple's photo wells: the picture itself is the control. Empty, a tile that says "Προσθήκη φωτογραφίας";
+         chosen, just the picture, which says "Αλλαγή" while you point at it, with a round × to remove it. Clicking either
+         does what Sveltia's own "Περιήγηση" or "Αντικατάσταση" button does (script below); those buttons stay in the page,
+         out of sight, so the keyboard still reaches them. No "Αρχείο" label, no file path, no paste button, and no
+         description field until there is a photo to describe. */
+      body section.field[data-field-type='image'] {
+        & > header {
+          display: none;
+        }
+        /* Only the tile or the picture is clickable, not the empty space beside a narrow picture. Its hidden button takes
+           the focus from the keyboard, and it rings on any focus, like a text box. The margin keeps room for the ring, which a list item would clip. */
+        & :is(.empty, .filled) {
+          margin: 5px;
+          cursor: pointer;
+          &:is(:focus, :has(:focus)) {
+            outline: 2px solid var(--sui-focus-ring-color);
+            outline-offset: 3px;
+          }
+        }
+        & .empty {
+          height: 120px;
+          gap: 6px;
+          border: 1px solid var(--sui-textbox-border-color);
+          border-radius: 12px;
+          background: var(--sui-textbox-background-color);
+          color: var(--sui-primary-accent-color);
+          font-size: var(--sui-font-size-default);
+          font-weight: 500;
+          &:not(.disabled):hover {
+            background: color-mix(in srgb, var(--sui-primary-accent-color) 6%, var(--sui-textbox-background-color));
+          }
+          & > .icon {
+            position: relative;
+            font-size: 28px;
+            -webkit-text-fill-color: transparent;
+            &::before {
+              content: 'add_photo_alternate';
+              position: absolute;
+              inset: 0;
+              -webkit-text-fill-color: currentColor;
+            }
+          }
+          /* The action in blue, the drag alternative in grey below it (not on touch screens, which can't drag). */
+          &::before {
+            content: 'Προσθήκη εικόνας';
+            order: 1;
+          }
+          &::after {
+            order: 2;
+            color: var(--sui-tertiary-foreground-color);
+            font-size: var(--sui-font-size-small);
+            font-weight: var(--sui-font-weight-normal);
+          }
+          @media (hover: hover) {
+            &::after {
+              content: 'ή σύρετε ένα αρχείο εδώ';
+            }
+          }
+          /* Sveltia's "Σύρετε μια εικόνα εδώ ή" and its buttons, out of sight but still reachable with the keyboard. */
+          & > .label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+          }
+          & .buttons > button:not(:first-child) {
+            display: none;
+          }
+        }
+        /* The whole picture, uncropped: at most 180px tall and the field's width, the rounded frame hugging it. */
+        & .filled {
+          position: relative;
+          display: block;
+          align-self: flex-start;
+          width: fit-content;
+          max-width: 100%;
+          padding: 0;
+          border: 0;
+          border-radius: 12px;
+          background: none;
+          overflow: hidden;
+          & > .preview {
+            display: block;
+            width: auto !important;
+            max-width: 100%;
+            height: auto !important;
+            aspect-ratio: auto;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0;
+            background: none;
+            & img {
+              display: block;
+              flex: none !important;
+              width: auto !important;
+              max-width: 100%;
+              height: auto !important;
+              max-height: 180px;
+              background: none !important;
+            }
+          }
+          &::after {
+            content: 'Αλλαγή';
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgb(0 0 0 / 30%);
+            color: #fff;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+          }
+          &:hover::after {
+            opacity: 1;
+          }
+          /* Sveltia fetches a picture only once it is on screen, and one not fetched yet has no size, so the frame
+             hugging it would shrink to nothing and never be on screen: a tile like the empty one until then. */
+          &:has(img:not([src])) {
+            width: 120px;
+            height: 120px;
+            background: var(--sui-textbox-background-color);
+            & img {
+              width: 100% !important;
+              height: 100% !important;
+            }
+          }
+          & .path {
+            display: none;
+          }
+          & > div:last-child {
+            position: absolute;
+            z-index: 1;
+            top: 8px;
+            inset-inline-end: 8px;
+            & > div > button:first-child {
+              position: absolute;
+              width: 1px;
+              height: 1px;
+              overflow: hidden;
+              clip-path: inset(50%);
+            }
+            & > div > button:last-child {
+              width: 28px;
+              min-width: 0;
+              height: 28px;
+              padding: 0;
+              border: 0;
+              border-radius: 50%;
+              background: rgb(0 0 0 / 50%);
+              backdrop-filter: blur(8px);
+              color: #fff;
+              &:hover {
+                background: rgb(0 0 0 / 70%);
+                color: #fff;
+              }
+              & .label {
+                display: none;
+              }
+              &::before {
+                content: 'close';
+                font-family: 'Material Symbols Outlined';
+                font-size: 18px;
+              }
+            }
+          }
+        }
+      }
+      html[lang|='en'] body section.field[data-field-type='image'] {
+        & .empty::before {
+          content: 'Add Photo';
+        }
+        @media (hover: hover) {
+          & .empty::after {
+            content: 'or drag a file here';
+          }
+        }
+        & .filled::after {
+          content: 'Change';
+        }
+      }
+      @media (hover: hover) {
+        body section.field[data-field-type='image'] .filled:not(:hover, :focus-within) > div:last-child {
+          opacity: 0;
+        }
+        body section.field[data-field-type='image'] .filled > div:last-child {
+          transition: opacity 0.2s;
+        }
+      }
+      body section.field[data-field-type='image']:has(.empty) ~ section.field {
+        display: none;
+      }
+      /* Lists: no "3 Ωράριο" summary or expand/collapse-all row, since the label above already names the list.
+         An empty list keeps that row for its add button. */
+      body .toolbar.top {
+        & > .label,
+        & .actions > button:not(:has(.icon)) {
+          display: none;
+        }
+        &:not(:has(.actions .icon)) {
+          display: none;
+        }
+      }
+      /* No lone clipboard icon next to "Προσθήκη …": pasting a copied item stays in each item's ⋮ menu, next to "Αντιγραφή",
+         where Apple keeps Paste too (an Edit or context menu, never a bare icon). */
+      body .toolbar .sui.button.tertiary.iconic {
+        display: none;
+      }
+      /* List items: no index number and no up/down arrows (drag the handle to reorder, as in Apple's lists);
+         the remaining controls a faint grey, darker while you point at one. A closed item's name is centred under them. */
+      body .item > .header {
+        & .position,
+        & .end > button:not(.ghost) {
+          display: none;
+        }
+        & .center,
+        & button {
+          color: color-mix(in srgb, var(--sui-tertiary-foreground-color) 55%, transparent);
+        }
+        & button:hover {
+          color: var(--sui-tertiary-foreground-color);
+        }
+      }
+      body .item > .item-body > .summary {
+        justify-content: center;
+        text-align: center;
+      }
+      /* "Προσθήκη …": plain blue text, like the "Add …" rows of Apple's grouped forms. Apple fills a button grey only
+         where it stands alone (the App Store's "Get"); inside a grey card that reads as a second, muddier card.
+         Pointing shows a faint fill so the target is clear with a mouse; pressing dims it; the text stays blue
+         (Sveltia turns it black). */
+      body .sui.button.tertiary:not([role='radio']) {
+        border-color: transparent;
+        background: none;
+        color: var(--sui-primary-accent-color);
+        font-weight: 500;
+        &:not(:disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
+          background: var(--fill);
+          color: var(--sui-primary-accent-color);
+        }
+        &:not(:disabled):active {
+          opacity: 0.6;
+          transition-duration: 0s;
+        }
+      }
+      /* Dialog buttons in Apple's order and weight: a neutral "Άκυρο" first, the blue default action last, at the
+         corner the eye ends on. Sveltia puts the action first and outlines "Άκυρο" in blue. */
+      body dialog .footer {
+        & .sui.button.primary {
+          order: 2;
+        }
+        & .sui.button.secondary {
+          order: 1;
+          border-color: transparent;
+          background: var(--fill);
+          color: var(--sui-primary-foreground-color);
+          &:not(:disabled):hover {
+            background: var(--fill-hover);
+          }
+        }
+      }
+
+      /* Media library ("Αρχεία" page and the photo picker), after Photos: square thumbnails with rounded corners and
+         no card behind them, the name small and centred below, the selection a blue ring. Sveltia's checkerboard
+         (for transparent images) becomes a plain fill: client photos have none, and it made them look broken. */
+      body .preview.checkerboard img {
+        background: var(--fill) !important;
+      }
+      body :is(.grid-view .grid-body:not(.subfolders) .grid-row, dialog .listbox.grid .option > button) {
+        --name-height: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        & .preview {
+          padding: 0;
+          border: 0;
+          border-radius: 10px;
+          background: var(--fill);
+          transition: outline-color 0.2s;
+          outline: 3px solid transparent;
+          outline-offset: 2px;
+          & img {
+            flex: none;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+          }
+        }
+        & :is(.grid-cell.title, .name) {
+          height: var(--name-height);
+          padding: 0 4px;
+          color: var(--sui-secondary-foreground-color);
+          font-size: var(--sui-font-size-small);
+          line-height: var(--name-height);
+          text-align: center;
+          & .label {
+            height: auto;
+            margin: 0;
+            line-height: inherit;
+          }
+          & .truncated-text {
+            -webkit-line-clamp: 1 !important;
+            word-break: break-all;
+          }
+          & strong {
+            font-weight: inherit;
+          }
+        }
+        &:is([aria-selected='true'], :has(button[aria-checked='true'])) .preview {
+          outline-color: var(--sui-primary-accent-color);
+        }
+      }
+      /* In the picker the ring marks the chosen photo instead of Sveltia's box around the whole tile. */
+      body dialog .listbox.grid .option > button {
+        outline: 0 !important;
+        &:is([aria-selected='true'], :focus-visible) .preview {
+          outline-color: var(--sui-primary-accent-color);
+        }
+      }
+      /* The tick box sits on the photo, 8px in from its bottom-right corner, as in Photos' select mode: a white ring
+         when empty, blue with a white tick when chosen. With a mouse the empty rings show only while you point at a
+         photo or once something is chosen; touch screens keep them. */
+      /* Room above the first row for the selection ring, which the scrolling grid would otherwise clip. */
+      body .grid-view:has(> .grid > .grid-body:not(.subfolders)) {
+        padding-top: 6px;
+      }
+      body .grid-view .grid-body:not(.subfolders) .grid-row {
+        overflow: visible;
+        &:hover {
+          background: none;
+        }
+        & .grid-cell.checkbox {
+          z-index: 1;
+          inset-block: auto calc(var(--name-height) + 6px + 8px);
+          inset-inline: auto 8px;
+          width: 22px;
+          height: 22px;
+          transition: opacity 0.2s;
+          & .checkbox {
+            margin: 0;
+          }
+          /* White ring for dark photos, dark fill and hairline for light ones. */
+          & button {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: rgb(0 0 0 / 25%);
+            box-shadow:
+              0 0 0 0.5px rgb(0 0 0 / 35%),
+              0 1px 4px rgb(0 0 0 / 40%);
+            backdrop-filter: blur(4px);
+          }
+          & button[aria-checked='true'] {
+            border-color: #fff;
+            background: var(--sui-primary-accent-color);
+          }
+        }
+      }
+      @media (hover: hover) {
+        body .grid-view .grid-body:not(.subfolders):not(:has(button[aria-checked='true'])) .grid-row:not(:hover, :focus-within) .grid-cell.checkbox {
+          opacity: 0;
+        }
+      }
+      /* One media folder: the folder list would show it twice ("Όλοι οι πόροι" and "Γενικοί πόροι", same photos),
+         so the photos get the room. A site with more folders keeps the list. */
+      body .resizable-pane:has(> .primary-sidebar [aria-controls='assets-container']):not(:has(.option ~ .option ~ .option)) {
+        display: none;
+        & + .resizable-handle {
+          display: none;
+        }
+        /* The pane beside it keeps the width Sveltia gave it inline. */
+        & ~ .resizable-pane {
+          flex: 1 1 0 !important;
+        }
+      }
+      /* The picker likewise needs no location list when the site's own photos are the only place to pick from. */
+      body dialog .wrapper > .nav:not(:has(.option ~ .option, .option-group ~ .option-group)) {
+        display: none;
+      }
+      /* Switches (editor or photos, grid or list, a language, the preview) are Apple segmented controls: a grey track,
+         the chosen segment raised. Sveltia draws some as tabs, others as blue text. */
+      body .sui.select-button-group {
+        gap: 0;
+        padding: 2px;
+        border-radius: 9px;
+        background: var(--fill);
+        & .inner {
+          gap: 0;
+        }
+        & button[role='radio'] {
+          height: 28px;
+          padding-inline: 12px;
+          border: 0;
+          border-radius: 7px !important;
+          background: none;
+          color: var(--sui-primary-foreground-color);
+          font-weight: 400;
+          &[aria-checked='true'] {
+            background: var(--segment);
+            color: var(--sui-primary-foreground-color);
+            box-shadow:
+              0 0 0 0.5px rgb(0 0 0 / 6%),
+              0 1px 3px rgb(0 0 0 / 12%);
+          }
+        }
+      }
+      /* The editor's title at toolbar-title size, semibold. "Σελίδες › Κύρια σελίδα" shows only "Κύρια σελίδα", as Apple
+         titles a page beside its back arrow, which already leads to the parent. The " › " is bare text, so the heading's
+         own text shrinks to nothing and only the page's name keeps a size. :has() keeps that to the two-name title: if
+         Sveltia changes the markup, its own "Σελίδες › Κύρια σελίδα" comes back. */
+      body .content-editor [role="toolbar"] h2 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      body .content-editor [role="toolbar"] h2:has(bdi + bdi) {
+        font-size: 0;
+        & bdi:first-of-type {
+          display: none;
+        }
+        & bdi:last-of-type {
+          font-size: 15px;
+        }
+      }
+      /* The top bar: Sveltia's editor and photos switch is two bare icons, labelled only for screen readers; words
+         instead. The "+" menu goes: a one-page site has no entries to create, and photos upload from the library. */
+      body .sui.toolbar.primary {
+        & [aria-controls='page-container'] button {
+          width: auto;
+          /* Sveltia keeps icon buttons square, which Firefox holds to even with a word inside. */
+          aspect-ratio: auto;
+          padding-inline: 14px;
+          font-size: var(--sui-font-size-default);
+          & .icon {
+            display: none;
+          }
+          &::after {
+            content: attr(aria-label);
+          }
+        }
+        & > .inner > .buttons > .menu-button {
+          display: none;
+        }
+      }
+      html:root[data-theme='light'] {
+        --segment: #fff;
+      }
+      html:root[data-theme='dark'] {
+        --segment: rgb(118 118 128 / 45%);
+      }
+
+      /* Motion. Colours fade in 0.2s on everything you can point at (Sveltia's own buttons and fields already do).
+         Menus open and close in 0.2s rather than Sveltia's 0.05s, and new list items fade in. */
+      body :is(.sui.button, [role='menuitem'], [role='option']) {
+        transition-property: color, background-color, border-color, box-shadow, opacity;
+        transition-duration: 0.2s;
+      }
+      body .sui.popup > .content {
+        transition-duration: 0.2s;
+        transition-timing-function: var(--ease);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body .item {
+          transition: opacity 0.3s var(--ease);
+          @starting-style {
+            opacity: 0;
+          }
+        }
+      }
+
+      /* Leaving with unsaved changes: a Mac alert. Narrow and centred, the buttons stacked with "Αποθήκευση" first and
+         the default, so Return saves and Escape cancels. */
+      #unsaved {
+        width: 280px;
+        padding: 20px 16px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--sui-primary-background-color);
+        color: var(--sui-primary-foreground-color);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 12%),
+          0 24px 60px rgb(0 0 0 / 30%);
+        font-family: var(--sui-font-family-default);
+        text-align: center;
+        &::backdrop {
+          background: rgb(0 0 0 / 20%);
+        }
+        /* Dark mode raises it onto a lighter grey, as Apple draws its dark alerts. */
+        :root[data-theme='dark'] & {
+          background: color-mix(in srgb, #767680 20%, var(--sui-primary-background-color));
+        }
+        & h2 {
+          margin: 0 0 6px;
+          font-size: var(--sui-font-size-default);
+          font-weight: 600;
+        }
+        & p {
+          margin: 0 0 16px;
+          font-size: var(--sui-font-size-small);
+          color: var(--sui-secondary-foreground-color);
+        }
+        & form {
+          display: grid;
+          gap: 8px;
+        }
+        & button {
+          height: 32px;
+          border: 0;
+          border-radius: 8px;
+          background: var(--fill);
+          color: inherit;
+          font: inherit;
+          font-size: var(--sui-font-size-default);
+          transition: background-color 0.2s;
+          &:hover {
+            background: var(--fill-hover);
+          }
+          &:focus-visible {
+            outline: 2px solid var(--sui-focus-ring-color);
+            outline-offset: 2px;
+          }
+          &[value='save'] {
+            background: var(--sui-primary-accent-color);
+            color: #fff;
+            &:hover {
+              background: color-mix(in srgb, var(--sui-primary-accent-color) 88%, #000);
+            }
+          }
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #unsaved[open] {
+          transition: opacity 0.2s var(--ease), scale 0.2s var(--ease);
+          @starting-style {
+            opacity: 0;
+            scale: 1.05;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <dialog id="unsaved" aria-labelledby="unsaved-title" aria-describedby="unsaved-text">
+      <h2 id="unsaved-title"></h2>
+      <p id="unsaved-text"></p>
+      <form method="dialog">
+        <button value="save" autofocus></button>
+        <button value="discard"></button>
+        <button value=""></button>
+      </form>
+    </dialog>
+    <script>
+      import CMS from '@sveltia/cms';
+      import { LivePreview } from './preview';
+
+      // Leaving the editor with unsaved changes asks first, as a Mac app does when you close a document; Sveltia would drop
+      // them. Its Save button is enabled exactly while there is something to save (always, for a page not yet created).
+      // Leaving is the back button or Alt+2 (the photos); closing the tab gets the browser's own prompt.
+      const saveButton = () => document.querySelector<HTMLElement>('.content-editor > .toolbar [aria-keyshortcuts="Control+S"]');
+      const unsaved = () => saveButton()?.getAttribute('aria-disabled') === 'false';
+      const exits = '[aria-controls="page-container"] [role="radio"][aria-checked="false"], .content-editor .back';
+      const words = {
+        el: ['Να αποθηκευτούν οι αλλαγές;', 'Αν δεν τις αποθηκεύσετε, θα χαθούν.', 'Αποθήκευση', 'Να μην αποθηκευτούν', 'Ακύρωση'],
+        en: ['Save your changes?', "If you don't save them, they will be lost.", 'Save', "Don't Save", 'Cancel'],
+      };
+      const dialog = document.querySelector<HTMLDialogElement>('#unsaved')!;
+      let leaving = false;
+
+      // Saved once Save turns disabled with its usual label again ("Αποθήκευση…" while saving); if it is still enabled a
+      // moment after the click, Sveltia refused (a required field is empty) and shows why, so stay.
+      const save = async () => {
+        const button = saveButton();
+        const label = button?.dataset.label;
+        button?.click();
+        for (let ms = 0; ms < 30000; ms += 100) {
+          await new Promise((r) => setTimeout(r, 100));
+          if (!unsaved() && saveButton()?.dataset.label === label) return true;
+          if (ms >= 1000 && unsaved()) return false;
+        }
+        return false;
+      };
+      const leave = (exit: HTMLElement) => {
+        leaving = true;
+        exit.click();
+        leaving = false;
+      };
+      const ask = (exit: HTMLElement) => {
+        const [title, text, ...buttons] = words[document.documentElement.lang.startsWith('en') ? 'en' : 'el'];
+        dialog.querySelector('h2')!.textContent = title;
+        dialog.querySelector('p')!.textContent = text;
+        dialog.querySelectorAll('button').forEach((b, i) => (b.textContent = buttons[i]));
+        dialog.returnValue = '';
+        dialog.onclose = async () => {
+          if (dialog.returnValue === 'discard' || (dialog.returnValue === 'save' && (await save()))) leave(exit);
+        };
+        dialog.showModal();
+      };
+      document.addEventListener(
+        'click',
+        (event) => {
+          const exit = (event.target as Element).closest<HTMLElement>(exits);
+          if (!exit || leaving || !unsaved()) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          ask(exit);
+        },
+        true,
+      );
+      addEventListener(
+        'keydown',
+        (event) => {
+          const exit = event.altKey && event.code === 'Digit2' && document.querySelector<HTMLElement>('[aria-keyshortcuts="Alt+2"][aria-checked="false"]');
+          if (!exit || !unsaved()) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          ask(exit);
+        },
+        true,
+      );
+      addEventListener('beforeunload', (event) => unsaved() && event.preventDefault());
+
+      // A photo field: clicking the empty tile or the picture does what Sveltia's "Περιήγηση" or "Αντικατάσταση" does.
+      const photoButton = '.empty .buttons > button, .filled > div:last-child > div > button';
+      document.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        const well = target.closest('section.field[data-field-type="image"] :is(.empty, .filled)');
+        if (well && !target.closest('button')) well.querySelector<HTMLElement>(photoButton)?.click();
+      });
+
+      CMS.registerPreviewTemplate('content', LivePreview);
+      CMS.init();
+    </script>
+  </body>
+</html>
