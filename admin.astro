@@ -31,16 +31,22 @@ import { seed } from 'virtual:morfoworks-cms';
     </script>
     <style is:global>
       /* Sveltia has no setting for the editor layout: form fixed on the left, preview takes the rest, no swap or drag.
-         Its panes carry an inline flex basis, hence !important. The demo's `pnpm test:cms` checks this still applies. */
-      .resizable-pane-group:has([data-mode='preview']) > .resizable-pane:has([data-mode='edit']) {
+         Its panes carry an inline flex basis, hence !important. The demo's `pnpm test:cms` checks this still applies.
+         A pane is known by its own mode (`.pane-wrapper > [data-mode]`): the switch above each pane has a preview
+         button with a data-mode too, which would make two side-by-side languages both count as the preview. */
+      .resizable-pane-group:has(.pane-wrapper > [data-mode='preview']) > .resizable-pane:has(.pane-wrapper > [data-mode='edit']) {
         order: -1;
         flex: 0 0 min(650px, 50%) !important;
       }
-      .resizable-pane-group:has([data-mode='edit']) > .resizable-pane:has([data-mode='preview']) {
+      .resizable-pane-group > .resizable-pane:has(.pane-wrapper > [data-mode='preview']) {
         order: 1;
         flex: 1 1 0 !important;
       }
-      .resizable-pane-group:has([data-mode='edit']) > .resizable-handle {
+      /* Between the panes, a hairline like Apple's split views, instead of Sveltia's 4px drag strip: nothing to drag. */
+      .resizable-pane-group:has(.pane-wrapper > [data-mode='edit']) > .resizable-handle {
+        width: 1px;
+        border: 0;
+        background: var(--separator, var(--sui-secondary-border-color));
         pointer-events: none;
       }
       .swap-button {
@@ -66,6 +72,8 @@ import { seed } from 'virtual:morfoworks-cms';
           --sui-textbox-border-color: rgb(0 0 0 / 10%);
           --fill: rgb(118 118 128 / 12%);
           --fill-hover: rgb(118 118 128 / 18%);
+          --separator: rgb(0 0 0 / 10%);
+          --scroll-thumb: rgb(0 0 0 / 30%);
         }
         &[data-theme='dark'] {
           --sui-primary-accent-color: #0a84ff;
@@ -73,10 +81,14 @@ import { seed } from 'virtual:morfoworks-cms';
           --sui-textbox-border-color: rgb(255 255 255 / 6%);
           --fill: rgb(118 118 128 / 24%);
           --fill-hover: rgb(118 118 128 / 32%);
+          --separator: rgb(255 255 255 / 10%);
+          --scroll-thumb: rgb(255 255 255 / 30%);
         }
       }
+      /* Scrollbars as near Apple's overlay ones as a browser allows: thin, the thumb alone on a clear track. */
       body * {
         scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
       }
       /* No machine translation: the client writes each language themselves. Sveltia offers it on every field and by
          the language tabs; its buttons are known only by their label. */
@@ -662,6 +674,12 @@ import { seed } from 'virtual:morfoworks-cms';
          already shows. On a phone Sveltia puts them in the editor's ⋮ menu instead, which stays as it is. */
       body .content-editor .sidebar:has(> .sui.select-button-group.tabs) {
         display: none;
+      }
+      /* Sveltia rounds the editor's top corner and draws an edge where it meets the rail, as two cards side by side.
+         Without the rail the editor reaches the window's edge, square like Apple's panes. */
+      body .content-editor .content-area:has(+ .sidebar > .sui.select-button-group.tabs) {
+        border-inline-end: 0;
+        border-start-end-radius: 0;
       }
       html:root[data-theme='light'] {
         --segment: #fff;
