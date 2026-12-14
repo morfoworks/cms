@@ -43,10 +43,10 @@ const stored = (): Publishing | null => {
 };
 
 const fetchBuild = () => fetch(`${url}?${Date.now()}`, { cache: 'no-store' });
-// The server's time now, or null when the site has no build.json.
+// The server's time now, or null when the site has no build.json (Pages may answer a missing file with the homepage).
 const serverNow = async () => {
   const response = await fetchBuild();
-  if (!response.ok) return null;
+  if (!response.ok || typeof (await response.json()).committedAt !== 'number') return null;
   return Math.floor(Date.parse(response.headers.get('date') ?? '') / 1000) || Math.floor(Date.now() / 1000);
 };
 const builtFrom = async (): Promise<number | undefined> => (await (await fetchBuild()).json()).committedAt;
