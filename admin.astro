@@ -657,6 +657,12 @@ import { seed } from 'virtual:morfoworks-cms';
           display: none;
         }
       }
+      /* The editor's right-hand rail goes, with the panel it opens. Of its four panels a one-page site has no use for
+         three (Slug, Backlinks, and History, which lists git commits), and Validation repeats the errors each field
+         already shows. On a phone Sveltia puts them in the editor's ⋮ menu instead, which stays as it is. */
+      body .content-editor .sidebar:has(> .sui.select-button-group.tabs) {
+        display: none;
+      }
       html:root[data-theme='light'] {
         --segment: #fff;
       }
