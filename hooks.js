@@ -6,9 +6,10 @@ export default {
   'back button (unsaved-changes alert)': '.content-editor .back',
   'pages and photos switch (unsaved-changes alert, top bar)': '.sui.toolbar.primary [aria-controls="page-container"] [role="radio"][aria-checked]',
   'Alt+2 shortcut to the photos (unsaved-changes alert)': '[aria-keyshortcuts="Alt+2"][aria-checked]',
-  'editor and preview panes (layout)': '.resizable-pane-group > .resizable-pane [data-mode="edit"], .resizable-pane-group > .resizable-pane [data-mode="preview"]',
-  'divider between the panes (layout)': '.resizable-pane-group > .resizable-handle',
+  'editor pane (layout)': '.resizable-pane-group > .resizable-pane .pane-wrapper > [data-mode="edit"]',
+  'preview pane (layout)': '.resizable-pane-group > .resizable-pane .pane-wrapper > [data-mode="preview"]',
+  'divider between the panes (layout, hairline)': '.resizable-pane-group > .resizable-handle',
   'field labels (Προαιρετικό, field rhythm)': '.content > section.field[data-key-path] > header h4',
   'field menus (hover-only)': 'section.field > header .menu-button',
-  'editor side rail (hidden)': '.content-editor .sidebar > .sui.select-button-group.tabs',
+  'editor side rail (hidden)': '.content-editor .content-area + .sidebar > .sui.select-button-group.tabs',
 };
