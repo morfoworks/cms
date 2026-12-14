@@ -743,6 +743,131 @@ import { seed } from 'virtual:morfoworks-cms';
           }
         }
       }
+      /* Publishing after a save (publish.ts): a translucent card at the bottom centre, like a Mac notification, that leaves
+         the editor free. A thin bar along its bottom edge fills as the site is rebuilt; a green tick and "Προβολή" once
+         it is live. Sveltia's own toasts sit bottom right, or bottom centre on narrow screens, where this card moves up. */
+      #publish {
+        position: fixed;
+        z-index: 99998;
+        inset-inline: 0;
+        bottom: 16px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 12px;
+        width: min(420px, calc(100vw - 32px));
+        margin-inline: auto;
+        padding: 12px 14px 14px;
+        overflow: hidden;
+        border-radius: 14px;
+        background: rgb(from var(--sui-primary-background-color) r g b / 82%);
+        backdrop-filter: saturate(180%) blur(20px);
+        color: var(--sui-primary-foreground-color);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 12%),
+          0 8px 30px rgb(0 0 0 / 18%);
+        font-family: var(--sui-font-family-default);
+        &[hidden] {
+          display: none;
+        }
+        /* Above Sveltia's toasts and its bottom bar, as its toasts sit there. */
+        @media (width < 1024px) {
+          bottom: calc(var(--sui-bottom-navigation-height, 0px) + 76px);
+        }
+        & .icon {
+          font-family: 'Material Symbols Outlined';
+          font-size: 24px;
+          color: var(--sui-secondary-foreground-color);
+          &::before {
+            content: 'cloud_upload';
+          }
+        }
+        &[data-state='slow'] .icon::before {
+          content: 'schedule';
+        }
+        &[data-state='done'] .icon {
+          color: #34c759;
+          &::before {
+            content: 'check_circle';
+          }
+        }
+        &[data-state='unconfirmed'] .icon::before {
+          content: 'info';
+        }
+        & strong {
+          display: block;
+          font-size: var(--sui-font-size-default);
+          font-weight: 600;
+        }
+        & p {
+          margin: 2px 0 0;
+          font-size: var(--sui-font-size-small);
+          color: var(--sui-secondary-foreground-color);
+        }
+        & a,
+        & button {
+          display: none;
+          padding: 4px 10px;
+          border: 0;
+          border-radius: 6px;
+          background: var(--fill);
+          color: var(--sui-primary-accent-color);
+          font: inherit;
+          font-size: var(--sui-font-size-default);
+          font-weight: 500;
+          text-decoration: none;
+          cursor: pointer;
+          transition: background-color 0.2s;
+          &:hover {
+            background: var(--fill-hover);
+          }
+          &:focus-visible {
+            outline: 2px solid var(--sui-focus-ring-color);
+            outline-offset: 2px;
+          }
+        }
+        &[data-state='done'] a,
+        &[data-state='unconfirmed'] button {
+          display: block;
+        }
+        & .bar {
+          position: absolute;
+          inset: auto 0 0;
+          height: 3px;
+          background: var(--fill);
+          & > div {
+            height: 100%;
+            background: var(--sui-primary-accent-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 3s linear;
+          }
+        }
+        &:is([data-state='done'], [data-state='unconfirmed']) .bar {
+          display: none;
+        }
+      }
+      :root[data-theme='dark'] #publish {
+        background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 82%);
+        box-shadow:
+          0 0 0 0.5px rgb(255 255 255 / 10%),
+          0 8px 30px rgb(0 0 0 / 40%);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #publish:not([hidden]) {
+          transition: opacity 0.3s var(--ease), translate 0.3s var(--ease);
+          @starting-style {
+            opacity: 0;
+            translate: 0 8px;
+          }
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #publish .bar > div {
+          transition: none;
+        }
+      }
+
       @media (prefers-reduced-motion: no-preference) {
         #unsaved[open] {
           transition: opacity 0.2s var(--ease), scale 0.2s var(--ease);
@@ -764,9 +889,17 @@ import { seed } from 'virtual:morfoworks-cms';
         <button value=""></button>
       </form>
     </dialog>
+    <div id="publish" role="status" aria-live="polite" hidden>
+      <span class="icon" aria-hidden="true"></span>
+      <div><strong></strong><p></p></div>
+      <a href="/" target="_blank" rel="noopener"></a>
+      <button type="button"></button>
+      <div class="bar"><div></div></div>
+    </div>
     <script>
       import CMS from '@sveltia/cms';
       import { LivePreview } from './preview';
+      import './publish';
 
       // Leaving the editor with unsaved changes asks first, as a Mac app does when you close a document; Sveltia would drop
       // them. Its Save button is enabled exactly while there is something to save (always, for a page not yet created).
