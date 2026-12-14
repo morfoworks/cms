@@ -145,6 +145,8 @@ export const LivePreview = ({ entry, getAsset, document: doc }: CustomPreviewTem
   useEffect(() => {
     if (!page) return;
     doc.documentElement.setAttribute('style', page.documentElement.getAttribute('style') ?? '');
+    // Sync Scrolling sets the frame's scroll position every frame; a site's smooth scrolling would animate each one and lag.
+    doc.documentElement.style.scrollBehavior = 'auto';
     doc.documentElement.lang = page.documentElement.lang;
     if (!doc.head.querySelector('[data-site-style]'))
       for (const el of page.head.querySelectorAll('link[rel="stylesheet"], style')) {
