@@ -11,4 +11,5 @@ export default {
   'field labels (Προαιρετικό, field rhythm)': '.content > section.field[data-key-path] > header h4',
   'field menus (hover-only)': 'section.field > header .menu-button',
   'editor side rail (hidden)': '.content-editor .sidebar > .sui.select-button-group.tabs',
+  'list item header and body (row layout, open and close motion)': '.item:has(> .item-body) > .header > .start > button[aria-expanded]',
 };
