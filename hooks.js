@@ -8,6 +8,7 @@ export default {
   'Alt+2 shortcut to the photos (unsaved-changes alert)': '[aria-keyshortcuts="Alt+2"][aria-checked]',
   'editor pane (layout)': '.resizable-pane-group > .resizable-pane .pane-wrapper > [data-mode="edit"]',
   'preview pane (layout)': '.resizable-pane-group > .resizable-pane .pane-wrapper > [data-mode="preview"]',
+  'preview pane title bar (full width)': '.pane-wrapper > [data-mode="preview"] > .header > .sui.toolbar',
   'divider between the panes (layout, hairline)': '.resizable-pane-group > .resizable-handle',
   'field labels (Προαιρετικό, field rhythm)': '.content > section.field[data-key-path] > header h4',
   'field menus (hover-only)': 'section.field > header .menu-button',

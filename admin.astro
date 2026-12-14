@@ -52,6 +52,11 @@ import { seed } from 'virtual:morfoworks-cms';
       .swap-button {
         display: none !important;
       }
+      /* Sveltia centres each pane's header in an 800px column. The preview is wider, which left its title floating
+         off-centre: let it span the pane, so it starts at the left edge as the editor's does. */
+      .pane-wrapper > [data-mode='preview'] > .header > .sui.toolbar {
+        max-width: none;
+      }
 
       /* A calmer editor in the spirit of Apple's grouped forms: system font, system blue, borderless cards, soft filled fields.
          Mostly Sveltia's own theme variables; high-contrast mode is left as Sveltia made it.
