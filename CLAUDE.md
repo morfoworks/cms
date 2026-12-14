@@ -33,7 +33,7 @@ A change to any of these is a major version: its tag message says what each site
 The demo (`morfoworks/demo`) is the test site: every version reaches it first, the way it will reach a client, through a version bump.
 
 1. Here: commit on a branch and push.
-2. In the demo, on a branch: `pnpm add github:morfoworks/cms#<commit>`, then `pnpm check` and `pnpm test:cms`. Open a PR and try `/admin/` on its Cloudflare preview.
+2. In the demo, on a branch: `pnpm add github:morfoworks/cms#<commit>`, then `pnpm check` and `pnpm test:cms`. Open a PR and try `/admin/` on its Cloudflare preview. Claude opens this PR for every pushed CMS change without asking, and moves it to each new commit, so the user can try the change on the preview.
 3. Once both pass: merge here, tag the merged commit (`git tag v1.2.0 && git push origin v1.2.0`), point the demo PR at the tag, and merge it.
 4. Bump `cms-test` the same way, then log in on its site, save, and check that the save reaches its repo and the publishing card turns to "Δημοσιεύτηκε": the demo never logs in or publishes, so this is the only test of either.
 5. Then each client repo: a PR with the bump, `pnpm check` and `pnpm test:cms` if it has one, the Cloudflare build, merge.
