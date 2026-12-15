@@ -1,5 +1,6 @@
 // The Morfoworks CMS as an Astro integration: Sveltia on /admin/ (admin.astro) with its live preview of the homepage
-// (preview.ts), the publishing status after a save (publish.ts) and the studio's Greek words for it (words.js).
+// (preview.ts), the publishing status after a save (publish.ts), the studio's Greek words for it (words.js) and a language
+// picker that keeps the preview open on a phone (language-picker.js).
 // Each site keeps its own public/admin/config.yml.
 //
 //   integrations: [cms({ locales: ['el', 'en'], seed: '/seed/manifest.json' })]
@@ -11,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { languagePicker } from './language-picker.js';
 import { clientWords } from './words.js';
 
 const id = 'virtual:morfoworks-cms';
@@ -50,8 +52,8 @@ export default function cms({ locales = ['el'], seed = null } = {}) {
         injectRoute({ pattern: '/admin', entrypoint: new URL('./admin.astro', import.meta.url) });
         updateConfig({
           vite: {
-            plugins: [options, clientWords],
-            // In dev, Vite pre-bundles dependencies without running plugins; leaving Sveltia out lets clientWords reach it there too.
+            plugins: [options, clientWords, languagePicker],
+            // In dev, Vite pre-bundles dependencies without running plugins; leaving Sveltia out lets ours reach it there too.
             optimizeDeps: { exclude: ['@sveltia/cms'] },
             // The Sveltia bundle on /admin is ~2.6 MB by design; only warn about chunks bigger than that.
             build: { chunkSizeWarningLimit: 3000 },

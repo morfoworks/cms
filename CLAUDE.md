@@ -18,6 +18,7 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 - `publish.ts`: after a save, a card showing publishing until the site's `build.json` has the save, then "Δημοσιεύτηκε". It hooks Sveltia's `preSave`/`postSave` events, not its markup.
 - `thumbnail.ts`: the picture of the homepage on the pages list, only where `config.yml` has nothing else to edit (any other site gets a list of rows), laid over Sveltia's row by a CSS anchor rather than put in its markup.
 - `words.js`: Sveltia's Greek wording for a client (photos are "εικόνες", pages "Σελίδες").
+- `language-picker.js`: on a phone, where Sveltia shows the form or the preview, picking a language in the preview keeps the preview open. It edits Sveltia's code at build time.
 - `hooks.js`: the Sveltia selectors `admin.astro` relies on, which the demo's `pnpm test:cms` looks for.
 - `package.json`: pins `@sveltia/cms` to an exact version.
 
