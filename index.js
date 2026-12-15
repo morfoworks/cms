@@ -7,8 +7,10 @@
 // locales: the site's languages, the first served at the root and each other under /<locale>/. Default ['el'].
 // seed:    the demo's manifest for Sveltia's in-browser test repo; client sites leave it out.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 import { clientWords } from './words.js';
 
 const id = 'virtual:morfoworks-cms';
@@ -21,19 +23,30 @@ const committedAt = (root) => {
   } catch {}
 };
 
+// Whether the homepage is all there is to edit, by the site's config.yml: the pages list then shows a picture of it.
+const isOnePage = (publicDir) => {
+  const { collections = [], singletons = [] } = parse(readFileSync(new URL('admin/config.yml', publicDir), 'utf8'));
+  const files = collections.length === 1 && !singletons.length && collections[0].files;
+  return files?.length === 1 && files[0].name === 'content';
+};
+
 export default function cms({ locales = ['el'], seed = null } = {}) {
+  let root, publicDir;
   const options = {
     name: 'morfoworks-cms-options',
     resolveId: (source) => (source === id ? `\0${id}` : undefined),
-    load: (source) => (source === `\0${id}` ? `export const locales = ${JSON.stringify(locales)};\nexport const seed = ${JSON.stringify(seed)};` : undefined),
+    load: (source) => {
+      if (source !== `\0${id}`) return;
+      const values = { locales, seed, onePage: isOnePage(publicDir) };
+      return Object.entries(values).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n');
+    },
   };
-  let root;
   const startedAt = Math.floor(Date.now() / 1000);
   return {
     name: '@morfoworks/cms',
     hooks: {
       'astro:config:setup': ({ config, injectRoute, updateConfig }) => {
-        root = config.root;
+        ({ root, publicDir } = config);
         injectRoute({ pattern: '/admin', entrypoint: new URL('./admin.astro', import.meta.url) });
         updateConfig({
           vite: {

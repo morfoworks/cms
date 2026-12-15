@@ -8,6 +8,7 @@
 // client's computer doesn't matter, and a slower build of an earlier save doesn't count. No build.json (the demo, or
 // `astro dev`) means no status. The status survives a reload or a closed tab: it picks up again on the next visit.
 import CMS from '@sveltia/cms';
+import { showPublished } from './thumbnail';
 
 const url = '/admin/build.json';
 const key = 'morfoworks-cms.publishing';
@@ -100,6 +101,7 @@ const track = async () => {
         bar.style.transform = 'scaleX(1)';
         await sleep(300);
         show('done');
+        showPublished();
         const fade = () => (card.matches(':hover, :focus-within') ? (hideTimer = setTimeout(fade, 1000)) : hide());
         hideTimer = setTimeout(fade, 6000);
         break;
