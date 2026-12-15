@@ -25,6 +25,7 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 
 - Languages: the first in `locales` is served at `/`, each other under `/<locale>/`.
 - In `config.yml`, a file entry named `content` holding the homepage's fields, which is what gets the live preview.
+- In `config.yml`, an optional photo as a required group with an optional `src` (the demo's `hero.image`), and a schema that takes an empty `src` as no photo (`optionalImage` in the demo's `site.ts`). Sveltia puts a tick box above an optional group, and gives a required photo no × to remove it.
 - Every client-editable element of the homepage marked with the `data-cms*` attributes listed at the top of `preview.ts`. Plain-text paragraphs split on blank lines, as the preview splits them.
 
 After a change to any of these, the tag message says what each site must change.
@@ -36,7 +37,7 @@ The demo (`morfoworks/demo`) is the test site: every version reaches it first, t
 1. Here: commit on a branch and push.
 2. In the demo, on a branch: `pnpm add github:morfoworks/cms#<commit>`, then `pnpm check` and `pnpm test:cms`. Open a PR and try `/admin/` on its Cloudflare preview. Claude opens this PR for every pushed CMS change without asking, and moves it to each new commit, so the user can try the change on the preview.
 3. Once both pass: merge here, tag the merged commit (`git tag v1.0.1 && git push origin v1.0.1`), point the demo PR at the tag, and merge it.
-4. Bump `cms-test` the same way, then log in on its site, save, and check that the save reaches its repo and the publishing card turns to "Δημοσιεύτηκε": the demo never logs in or publishes, so this is the only test of either.
+4. Bring `cms-test` to the demo's `main`: its code is the demo's, and its `CLAUDE.md` has the merge and the few lines that differ. Then log in on its site, save, and check that the save reaches its repo and the publishing card turns to "Δημοσιεύτηκε": the demo never logs in or publishes, so this is the only test of either.
 5. Then each client repo: a PR with the bump, `pnpm check` and `pnpm test:cms` if it has one, the Cloudflare build, merge.
 
 The tag is the version. Every release bumps the patch number (v1.0.1, v1.0.2), new features included; only a refactor big enough to call for it raises the minor or major number.
