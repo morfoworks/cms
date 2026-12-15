@@ -26,7 +26,7 @@ export const postsList = {
   'rows (one card)': "#collection-container .list-view [role='grid'] > [role='rowgroup'] > [role='row'] > .title[role='gridcell']",
   'tick boxes (row layout)': "#collection-container .list-view [role='row'] > .checkbox[role='gridcell']",
 };
-// On a phone: the list of photo folders (#/assets), and Settings › Contents (#/settings/contents).
+// On a phone: the list of photo folders (#/assets), and Settings › Contents (#/settings/contents) as an admin.
 export const phonePhotos = {
   'bottom bar (tab bar)': ".bottom-navigation .sui.toolbar.primary [aria-controls='page-container'] button[role='radio'] .icon",
   'photo folders (the second row for the same photos)': '.primary-sidebar .listbox .option-group .option ~ .option',
