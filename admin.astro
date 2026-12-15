@@ -455,34 +455,33 @@ import { seed } from 'virtual:morfoworks-cms';
           color: var(--sui-tertiary-foreground-color);
         }
       }
-      /* Each item is a row of an Apple grouped list: its name on the left, its controls on the right (⋮ and × while you
-         point at it, the drag handle, the chevron last). Opened, the row stays on top with the controls where they were,
-         only the chevron turning, and the fields go below. The whole row opens and closes it. Sveltia splits its header
-         into fixed thirds with the name on a line below; here the header's parts and the name share one grid row.
-         Gated on that markup, so a Sveltia that builds items differently keeps its own layout. */
+      /* Each item is a row, as in a Mac outline (Finder's list view, Mail's sidebar): the chevron first, then the drag
+         handle and the name; ⋮ and × at the far end, shown while you point at the item. Opened, the row stays on top with
+         its controls in place, only the chevron turning, and the fields go below. Clicking the name or the row's empty
+         space opens and closes it too (script below). Sveltia splits its header into fixed thirds with the name on a
+         line below; here the header's parts and the name share one grid row. Gated on that markup, so a Sveltia that
+         builds items differently keeps its own layout. */
       body .item:has(> .header > .start > button[aria-expanded]):has(> .item-body) {
         --row: 40px;
-        position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
         grid-template-rows: var(--row);
         align-items: center;
-        padding-inline-end: 6px;
         & > .header {
           display: contents;
           & > div {
             width: auto;
           }
-          & > .end {
-            grid-area: 1 / 2;
-            position: relative;
+          & > .start {
+            grid-area: 1 / 1;
+            padding-inline-start: 6px;
           }
           & > .center {
-            grid-area: 1 / 3;
-            position: relative;
+            grid-area: 1 / 2;
           }
-          & > .start {
+          & > .end {
             grid-area: 1 / 4;
+            padding-inline-end: 6px;
           }
           & > .start > button {
             & > .icon {
@@ -498,24 +497,17 @@ import { seed } from 'virtual:morfoworks-cms';
             &[aria-expanded='true']::before {
               rotate: 90deg;
             }
-            &::after {
-              content: '';
-              position: absolute;
-              inset: 0 0 auto;
-              height: var(--row);
-            }
           }
         }
         & > .item-body {
           grid-area: 2 / 1 / auto / -1;
         }
         &:has(> .header > .start > [aria-expanded='false']) > .item-body {
-          grid-area: 1 / 1;
+          grid-area: 1 / 3;
         }
-        /* The name alone, on one line, where the labels and the text in fields start: no thumbnail (the last child is
-           the text). */
+        /* The name alone, on one line: no thumbnail (the last child is the text). */
         & .summary {
-          padding: 0 var(--inset) 0 calc(var(--inset) + var(--sui-focus-ring-width) + 9px);
+          padding: 0 8px 0 6px;
           color: var(--sui-primary-foreground-color);
           font-size: var(--sui-font-size-default);
           & > :not(:last-child) {
@@ -1090,6 +1082,14 @@ import { seed } from 'virtual:morfoworks-cms';
       addEventListener('click', (event) => {
         const dialog = event.target as HTMLDialogElement;
         if (dialog === pressed && dialog.matches('dialog[open][role="dialog"]')) dialog.requestClose();
+      });
+
+      // A list item's row (its name, or the space around its controls) opens and closes it, as its chevron does.
+      document.addEventListener('click', (event) => {
+        const target = event.target as Element;
+        const item = target.closest('.item');
+        if (item && (target === item || target.matches('.item > .header > *') || target.closest('.item > .item-body > .summary')))
+          item.querySelector<HTMLElement>(':scope > .header > .start > [aria-expanded]')?.click();
       });
 
       // List items open and close like a disclosure group in Apple's apps: the item eases between its row and its full
