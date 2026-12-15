@@ -1,6 +1,6 @@
 ---
 // Sveltia CMS on /admin/, added by the integration (index.js). Sveltia reads ./config.yml: the site's public/admin/config.yml.
-import { seed } from 'virtual:morfoworks-cms';
+import { onePage, seed } from 'virtual:morfoworks-cms';
 ---
 
 <!doctype html>
@@ -663,24 +663,97 @@ import { seed } from 'virtual:morfoworks-cms';
           opacity: 0;
         }
       }
-      /* The pages list, the first thing a client sees after logging in: their one page as a document in Pages or Keynote,
-         a picture of it with its name below, and all of it opens the editor. It is Sveltia's own row restyled; the picture is
-         ours (#thumbnail, thumbnail.ts), laid over the row's empty ::before by its anchor name, so nothing is added to
-         Sveltia's markup. Known by roles and one id: if those change, nothing here applies and Sveltia's list comes back,
-         as it does for several pages, for entries with a tick box, and in a browser without anchors. */
+      /* What a collection holds (pages, posts, settings): one card of rows, as in Apple's Settings, each ending in the
+         chevron of something that opens. Sveltia lays them out as a table, the rows of a folder inside a rowgroup; its
+         tick boxes, sorting and "Νέο" button stay as they are. */
+      #collection-container .list-view [role='grid'] {
+        display: block;
+        width: auto;
+        margin-block: 8px;
+        border-radius: 12px;
+        background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+        overflow: clip;
+        /* Sveltia insets the list on a wide screen only. */
+        @media (width < 768px) {
+          margin-inline: 16px;
+        }
+        & > [role='rowgroup'] {
+          display: block;
+        }
+        & [role='row']:has(> [role='gridcell']) {
+          --text: 16px;
+          position: relative;
+          display: flex;
+          align-items: center;
+          height: auto;
+          min-height: 48px;
+          padding-inline: var(--text) 12px;
+          /* The tick box keeps its place under Sveltia's "select all" one. */
+          &:has(> .checkbox) {
+            --text: 52px;
+            padding-inline-start: 0;
+          }
+          &:hover:not([aria-selected='true']) {
+            background: var(--fill);
+          }
+          &:focus-visible {
+            outline: 3px solid var(--sui-focus-ring-color);
+            outline-offset: -3px;
+            border-radius: 12px;
+          }
+          /* Hairlines between rows only, from where the text starts. */
+          & + [role='row']::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto var(--text);
+            height: 1px;
+            background: var(--separator, currentColor);
+          }
+          &::after {
+            content: 'chevron_right' / '';
+            color: var(--sui-tertiary-foreground-color);
+            font-family: 'Material Symbols Outlined';
+            font-size: 20px;
+            line-height: 1;
+          }
+          & > [role='gridcell'] {
+            width: auto;
+            height: auto;
+            padding: 0;
+            border: 0;
+            &.title {
+              flex: 1;
+              min-width: 0;
+              padding-block: 12px;
+            }
+            &.checkbox {
+              width: var(--text);
+            }
+          }
+        }
+      }
+      /* A site with nothing but its homepage (onePage, index.js): that page as a document in Pages or Keynote, a picture of it
+         with its name below, and all of it opens the editor. It is the same row restyled; the picture is ours (#thumbnail,
+         thumbnail.ts), laid over the row's empty ::before by its anchor name, so nothing is added to Sveltia's markup. If
+         that markup changes, or in a browser without anchors, the row stays a row. */
       @supports (anchor-name: --page) {
-        #collection-container [role='grid']:has(> [role='row']:only-child):not(:has([role='checkbox'])) {
+        .one-page #collection-container .list-view [role='grid']:has(> [role='row']:only-child) {
           display: grid;
           justify-items: center;
+          margin: 0;
           padding: 24px 16px;
+          background: none;
+          overflow: visible;
           & > [role='row'] {
             display: grid;
             justify-items: center;
             /* As wide as fits with the name below it still on screen. */
             width: min(100%, 720px, (100dvh - 260px) * 1.6);
-            height: auto;
-            background: none;
+            padding: 0;
             outline: 0;
+            &:hover {
+              background: none;
+            }
             &::before {
               content: '';
               anchor-name: --page;
@@ -707,24 +780,22 @@ import { seed } from 'virtual:morfoworks-cms';
               content: var(--edit);
               margin-top: 4px;
               color: var(--sui-primary-accent-color);
+              font: inherit;
               font-weight: 500;
             }
             /* The name; the cell after it is for a workflow the sites don't use. */
-            & > [role='gridcell'] ~ [role='gridcell'] {
-              display: none;
-            }
             & > [role='gridcell'] {
-              width: auto;
-              height: auto;
               padding: 0;
-              border: 0;
               font-size: 17px;
               font-weight: 600;
+              & ~ [role='gridcell'] {
+                display: none;
+              }
             }
           }
         }
         /* Its title only repeats the switch above it. On a phone the bar also holds the back button, so it stays. */
-        #collection-container:has([role='row']:only-child):not(:has([role='checkbox'])) > [role='toolbar']:not(:has(button)) {
+        .one-page #collection-container > [role='toolbar']:not(:has(button)) {
           display: none;
         }
       }
@@ -1078,7 +1149,7 @@ import { seed } from 'virtual:morfoworks-cms';
       }
     </style>
   </head>
-  <body>
+  <body class:list={{ 'one-page': onePage }}>
     <dialog id="unsaved" aria-labelledby="unsaved-title" aria-describedby="unsaved-text">
       <h2 id="unsaved-title"></h2>
       <p id="unsaved-text"></p>
@@ -1089,10 +1160,14 @@ import { seed } from 'virtual:morfoworks-cms';
       </form>
     </dialog>
     <div id="nc-root"></div>
-    <div id="thumbnail" aria-hidden="true">
-      <!-- Its scripts never run, so it doesn't count as a visit. -->
-      <iframe sandbox="allow-same-origin" tabindex="-1"></iframe>
-    </div>
+    {
+      onePage && (
+        <div id="thumbnail" aria-hidden="true">
+          {/* Its scripts never run, so it doesn't count as a visit. */}
+          <iframe sandbox="allow-same-origin" tabindex="-1" />
+        </div>
+      )
+    }
     <div id="publish" role="status" aria-live="polite" hidden>
       <span class="icon" aria-hidden="true"></span>
       <div><strong></strong><p></p></div>
