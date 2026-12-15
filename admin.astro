@@ -829,6 +829,9 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           transform-origin: 0 0;
           /* 100cqw / 1280px as a plain number, which not every browser divides yet. */
           scale: tan(atan2(100cqw, 1280px));
+          /* Draws the page as one layer before its corners are rounded. Otherwise each of its backgrounds is rounded on its
+             own, and a light one under a dark one shows as a thin line around the corner. */
+          opacity: 0.999;
         }
       }
 
