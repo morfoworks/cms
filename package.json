@@ -8,7 +8,7 @@
     ".": "./index.js",
     "./hooks": "./hooks.js"
   },
-  "files": ["index.js", "words.js", "hooks.js", "admin.astro", "preview.ts", "publish.ts", "thumbnail.ts", "virtual.d.ts"],
+  "files": ["index.js", "words.js", "language-picker.js", "client-settings.js", "hooks.js", "admin.astro", "preview.ts", "publish.ts", "thumbnail.ts", "virtual.d.ts"],
   "dependencies": {
     "@sveltia/cms": "5.4.0",
     "yaml": "^2.9.1"

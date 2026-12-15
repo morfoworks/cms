@@ -850,6 +850,10 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           flex: 1 1 0 !important;
         }
       }
+      /* On a phone that sidebar is a page of its own and the way to the photos, so it stays, listing them once. */
+      body .primary-sidebar .listbox:not(:has(.option ~ .option ~ .option, .option-group ~ .option-group)) .option:has(~ .option) {
+        display: none;
+      }
       /* The picker likewise needs no location list when the site's own photos are the only place to pick from. */
       body dialog .wrapper > .nav:not(:has(.option ~ .option, .option-group ~ .option-group)) {
         display: none;
@@ -917,6 +921,53 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         & > .inner > .buttons > .menu-button {
           display: none;
         }
+      }
+      /* On a phone that switch is the bar along the bottom: an Apple tab bar, each page an icon over its small name, the
+         current one blue. */
+      body .bottom-navigation {
+        --sui-bottom-navigation-border-color: var(--separator, var(--sui-secondary-border-color));
+        & .sui.select-button-group {
+          height: 100%;
+          padding: 0;
+          background: none;
+        }
+        & .sui.toolbar.primary [aria-controls='page-container'] button {
+          flex: 1;
+          flex-direction: column;
+          gap: 2px;
+          height: 100%;
+          padding: 0;
+          color: var(--sui-secondary-foreground-color);
+          font-size: 11px;
+          font-weight: 500;
+          line-height: 1.2;
+          & .icon {
+            display: block;
+            font-size: 24px;
+          }
+          &[aria-checked='true'] {
+            background: none;
+            box-shadow: none;
+            color: var(--sui-primary-accent-color);
+          }
+        }
+      }
+      /* On/off switches, as Apple draws them: a white knob on a plain track. Sveltia lets a label that takes two lines
+         squeeze the track, which left the knob of a switch that is on hanging off its end. */
+      body .sui.switch > span {
+        flex: none;
+      }
+      html:root:not([data-contrast='more']) .sui.switch > span {
+        border: 0;
+        &::before {
+          width: calc(var(--sui-checkbox-height) - 4px);
+          height: calc(var(--sui-checkbox-height) - 4px);
+          background: #fff;
+          box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+        }
+      }
+      html:root:not([data-contrast='more']) .sui.switch[aria-checked='false'] > span {
+        background: var(--fill-hover);
       }
       /* The editor's right-hand rail goes, with the panel it opens. Of its four panels a one-page site has no use for
          three (Slug, Backlinks, and History, which lists git commits), and Validation repeats the errors each field

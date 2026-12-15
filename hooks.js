@@ -1,7 +1,8 @@
 // The parts of Sveltia that admin.astro hooks into, for the demo's `pnpm test:cms` to look for. A Sveltia upgrade that
 // renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
 // what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
-// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection.
+// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection,
+// phonePhotos and phoneSettings at phone width.
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
   'back button (unsaved-changes alert)': '.content-editor .back',
@@ -24,4 +25,12 @@ export const pagesList = {
 export const postsList = {
   'rows (one card)': "#collection-container .list-view [role='grid'] > [role='rowgroup'] > [role='row'] > .title[role='gridcell']",
   'tick boxes (row layout)': "#collection-container .list-view [role='row'] > .checkbox[role='gridcell']",
+};
+// On a phone: the list of photo folders (#/assets), and Settings › Contents (#/settings/contents) as an admin.
+export const phonePhotos = {
+  'bottom bar (tab bar)': ".bottom-navigation .sui.toolbar.primary [aria-controls='page-container'] button[role='radio'] .icon",
+  'photo folders (the second row for the same photos)': '.primary-sidebar .listbox .option-group .option ~ .option',
+};
+export const phoneSettings = {
+  'on/off switch (its track keeps its width)': ".sui.switch[role='switch'][aria-checked] > span",
 };
