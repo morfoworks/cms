@@ -29,8 +29,8 @@ type Image = { src?: string; alt?: string } | undefined;
 const { createElement: h, useEffect, useRef, useState } = CMS.React;
 
 const homepages = new Map<string, Promise<Document>>();
-const loadHomepage = (locale: string) => {
-  if (!homepages.has(locale))
+export const loadHomepage = (locale: string, again = false) => {
+  if (again || !homepages.has(locale))
     homepages.set(locale, fetch(localePath(locale)).then((res) => res.text()).then((html) => new DOMParser().parseFromString(html, 'text/html')));
   return homepages.get(locale)!;
 };
@@ -43,7 +43,7 @@ const previewLocale = (entry: CustomPreviewTemplateProps['entry']) => {
 
 const at = (obj: Data, path: string): any => path.split('.').reduce((value, key) => value?.[key], obj);
 
-function fill(root: HTMLElement, data: Data, assetUrl: (src: string) => string | undefined) {
+export function fill(root: HTMLElement, data: Data, assetUrl: (src: string) => string | undefined) {
   const setText = (el: HTMLElement, value: unknown) => (el.textContent = value == null ? '' : String(value));
   const setImage = (el: HTMLElement, value: Image) => {
     el.hidden = !value?.src;

@@ -663,9 +663,110 @@ import { seed } from 'virtual:morfoworks-cms';
           opacity: 0;
         }
       }
-      /* One media folder: the folder list would show it twice ("Όλοι οι πόροι" and "Γενικοί πόροι", same photos),
-         so the photos get the room. A site with more folders keeps the list. */
-      body .resizable-pane:has(> .primary-sidebar [aria-controls='assets-container']):not(:has(.option ~ .option ~ .option)) {
+      /* The pages list, the first thing a client sees after logging in: their one page as a document in Pages or Keynote,
+         a picture of it with its name below, and all of it opens the editor. It is Sveltia's own row restyled; the picture is
+         ours (#thumbnail, thumbnail.ts), laid over the row's empty ::before by its anchor name, so nothing is added to
+         Sveltia's markup. Known by roles and one id: if those change, nothing here applies and Sveltia's list comes back,
+         as it does for several pages, for entries with a tick box, and in a browser without anchors. */
+      @supports (anchor-name: --page) {
+        #collection-container [role='grid']:has(> [role='row']:only-child):not(:has([role='checkbox'])) {
+          display: grid;
+          justify-items: center;
+          padding: 24px 16px;
+          & > [role='row'] {
+            display: grid;
+            justify-items: center;
+            /* As wide as fits with the name below it still on screen. */
+            width: min(100%, 720px, (100dvh - 260px) * 1.6);
+            height: auto;
+            background: none;
+            outline: 0;
+            &::before {
+              content: '';
+              anchor-name: --page;
+              width: 100%;
+              aspect-ratio: 1.6;
+              margin-bottom: 12px;
+              border-radius: 12px;
+              background: var(--fill);
+              box-shadow:
+                0 0 0 1px var(--separator, currentColor),
+                0 8px 30px rgb(0 0 0 / 10%);
+              transition: box-shadow 0.2s;
+            }
+            &:hover::before {
+              box-shadow:
+                0 0 0 1px var(--separator, currentColor),
+                0 12px 40px rgb(0 0 0 / 20%);
+            }
+            &:focus-visible::before {
+              outline: 3px solid var(--sui-focus-ring-color);
+              outline-offset: 3px;
+            }
+            &::after {
+              content: var(--edit);
+              margin-top: 4px;
+              color: var(--sui-primary-accent-color);
+              font-weight: 500;
+            }
+            /* The name; the cell after it is for a workflow the sites don't use. */
+            & > [role='gridcell'] ~ [role='gridcell'] {
+              display: none;
+            }
+            & > [role='gridcell'] {
+              width: auto;
+              height: auto;
+              padding: 0;
+              border: 0;
+              font-size: 17px;
+              font-weight: 600;
+            }
+          }
+        }
+        /* Its title only repeats the switch above it. On a phone the bar also holds the back button, so it stays. */
+        #collection-container:has([role='row']:only-child):not(:has([role='checkbox'])) > [role='toolbar']:not(:has(button)) {
+          display: none;
+        }
+      }
+      :root {
+        --edit: 'Επεξεργασία';
+      }
+      html[lang|='en'] {
+        --edit: 'Edit';
+      }
+      /* Sveltia's own mount point: in it, the app comes before #thumbnail, which an anchor has to. */
+      #nc-root {
+        position: fixed;
+        inset: 0;
+      }
+      /* The homepage as a 1280px wide window shows it, shrunk to the anchor. No anchor on screen, no size. */
+      #thumbnail {
+        position: fixed;
+        position-anchor: --page;
+        top: anchor(top, 0px);
+        left: anchor(left, 0px);
+        width: anchor-size(width, 0px);
+        height: anchor-size(height, 0px);
+        container-type: size;
+        overflow: clip;
+        border-radius: 12px;
+        pointer-events: none;
+        & iframe {
+          width: 1280px;
+          height: 800px;
+          border: 0;
+          transform-origin: 0 0;
+          /* 100cqw / 1280px as a plain number, which not every browser divides yet. */
+          scale: tan(atan2(100cqw, 1280px));
+        }
+      }
+
+      /* A sidebar with one thing in it goes, and what it lists gets the room: the one collection of pages, or the one media
+         folder, which Sveltia lists twice ("Όλοι οι πόροι" and "Γενικοί πόροι", same photos). With more, it stays. */
+      body .resizable-pane:is(
+          :has(> .primary-sidebar [aria-controls='collection-container']):not(:has([role='treeitem'] ~ [role='treeitem'], .option-group ~ .option-group)),
+          :has(> .primary-sidebar [aria-controls='assets-container']):not(:has(.option ~ .option ~ .option))
+        ) {
         display: none;
         & + .resizable-handle {
           display: none;
@@ -987,6 +1088,11 @@ import { seed } from 'virtual:morfoworks-cms';
         <button value=""></button>
       </form>
     </dialog>
+    <div id="nc-root"></div>
+    <div id="thumbnail" aria-hidden="true">
+      <!-- Its scripts never run, so it doesn't count as a visit. -->
+      <iframe sandbox="allow-same-origin" tabindex="-1"></iframe>
+    </div>
     <div id="publish" role="status" aria-live="polite" hidden>
       <span class="icon" aria-hidden="true"></span>
       <div><strong></strong><p></p></div>
@@ -998,6 +1104,7 @@ import { seed } from 'virtual:morfoworks-cms';
       import CMS from '@sveltia/cms';
       import { LivePreview } from './preview';
       import './publish';
+      import './thumbnail';
 
       // Leaving the editor with unsaved changes asks first, as a Mac app does when you close a document; Sveltia would drop
       // them. Its Save button is enabled exactly while there is something to save (always, for a page not yet created).

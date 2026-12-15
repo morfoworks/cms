@@ -1,6 +1,7 @@
 // The parts of Sveltia that admin.astro hooks into, for the demo's `pnpm test:cms` to look for. A Sveltia upgrade that
 // renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
-// what is gone. Keep in step with admin.astro's selectors.
+// what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
+// pages list (#/collections/<name>).
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
   'back button (unsaved-changes alert)': '.content-editor .back',
@@ -14,4 +15,9 @@ export default {
   'field menus (hover-only)': 'section.field > header .menu-button',
   'editor side rail (hidden)': '.content-editor .content-area + .sidebar > .sui.select-button-group.tabs',
   'list item header and body (row layout, open and close motion)': '.item:has(> .item-body) > .header > .start > button[aria-expanded]',
+};
+export const pagesList = {
+  'the one page (its picture)': "#collection-container [role='grid'] > [role='row']:only-child > [role='gridcell']",
+  'title bar (hidden)': "#collection-container > [role='toolbar']",
+  'sidebar (hidden)': ".resizable-pane > .primary-sidebar [aria-controls='collection-container'] [role='treeitem']",
 };
