@@ -845,6 +845,11 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
+      /* A clicked photo is what Download and Delete act on, and the info panel shows, so it gets the ring too, unless some
+         are ticked: then the buttons act on those. */
+      #assets-container .grid-view:not(:has(button[aria-checked='true'])) .grid-body:not(.subfolders) .grid-row:focus .preview {
+        outline-color: var(--sui-primary-accent-color);
+      }
       @media (hover: hover) {
         body .grid-view .grid-body:not(.subfolders):not(:has(button[aria-checked='true'])) .grid-row:not(:hover, :focus-within) .grid-cell.checkbox {
           opacity: 0;
@@ -1230,6 +1235,11 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
               0 1px 3px rgb(0 0 0 / 12%);
           }
         }
+      }
+      /* Between the list or grid switch and the info button, space instead of Sveltia's line (10px with their margins). */
+      :is(#collection-container, #assets-container) [role='toolbar'] .divider[aria-orientation='vertical'] {
+        width: 6px;
+        background: none;
       }
       /* The editor's title at toolbar-title size, semibold. "Σελίδες › Κύρια σελίδα" shows only "Κύρια σελίδα":
          the back arrow beside it already leads to the parent. The " › " is bare text, so the heading's

@@ -38,6 +38,11 @@ export const deleteAlert = {
 export const accountMenu = {
   'menu (rounded panel)': ".sui.popup > .content [role='menu'] [role='menuitem']",
 };
+// The photos as a grid (#/assets/-/all).
+export const photosGrid = {
+  'photos (ring on the chosen one)': "#assets-container .grid-view .grid-body:not(.subfolders) .grid-row[tabindex] .preview",
+  'line before the info button (a space)': "#assets-container [role='toolbar'] .divider[aria-orientation='vertical']",
+};
 // The photos as a list (#/assets/-/all), and the settings (#/settings).
 export const photosList = {
   'rows (one card, photo first)': "#assets-container .list-view [role='grid'] > [role='rowgroup'] > [role='row'] > .image[role='gridcell'] > .preview",
