@@ -13,7 +13,7 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 ## Files
 
 - `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) and whether the site is one page as a virtual module, the Vite plugins, and `/admin/build.json` (the time of the commit each build is made from; not on the demo).
-- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, no draft backups), restyles Sveltia (the pages list, search results, the editor, the photos), and adds the unsaved-changes dialog and photo-field clicks.
+- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, no draft backups), restyles Sveltia (lists and search results, the editor, the photos, settings, menus, dialogs, toasts), and adds the unsaved-changes dialog and photo-field clicks.
 - `preview.ts`: the live preview of the site's real homepage.
 - `publish.ts`: after a save, a card showing publishing until the site's `build.json` has the save, then "Δημοσιεύτηκε". It hooks Sveltia's `preSave`/`postSave` events, not its markup.
 - `thumbnail.ts`: the picture of the homepage on the pages list, only where `config.yml` has nothing else to edit (any other site gets a list of rows), laid over Sveltia's row by a CSS anchor rather than put in its markup.

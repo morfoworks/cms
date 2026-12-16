@@ -1,8 +1,8 @@
 // The parts of Sveltia that admin.astro hooks into, for the demo's `pnpm test:cms` to look for. A Sveltia upgrade that
 // renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
 // what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
-// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection, searchResults on a search,
-// phonePhotos and phoneSettings at phone width.
+// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection, searchResults
+// on a search, phonePhotos and phoneSettings at phone width, the rest where their comments say.
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
   'back button (unsaved-changes alert)': '.content-editor .back',
@@ -30,9 +30,25 @@ export const postsList = {
 export const searchResults = {
   'rows (one card, name before place)': "#page-container .results .list-view [role='grid'] > [role='row'] > .collection[role='gridcell'] + .title[role='gridcell']",
 };
+// A folder of posts again: its delete question, with a post ticked, and the account menu.
+export const deleteAlert = {
+  'question (Mac alert)': "dialog.dialog[role='alertdialog'] > .content > .header > .title",
+  'delete button (red)': "dialog.dialog .footer .sui.button.primary:is([data-label^='Διαγραφή'], [data-label^='Delete'])",
+};
+export const accountMenu = {
+  'menu (rounded panel)': ".sui.popup > .content [role='menu'] [role='menuitem']",
+};
+// The photos as a list (#/assets/-/all), and the settings (#/settings).
+export const photosList = {
+  'rows (one card, photo first)': "#assets-container .list-view [role='grid'] > [role='rowgroup'] > [role='row'] > .image[role='gridcell'] > .preview",
+};
+export const settingsList = {
+  'rows (one card)': "#page-container main [role='menu'] > .menuitem > button[role='menuitem'] > .icon",
+};
 // On a phone: the list of photo folders (#/assets), and Settings › Contents (#/settings/contents) as an admin.
 export const phonePhotos = {
   'bottom bar (tab bar)': ".bottom-navigation .sui.toolbar.primary [aria-controls='page-container'] button[role='radio'] .icon",
+  'photo folders (one card)': '.primary-sidebar [role="listbox"] .option-group > .inner > .option > button',
   'photo folders (the second row for the same photos)': '.primary-sidebar .listbox .option-group .option ~ .option',
 };
 export const phoneSettings = {

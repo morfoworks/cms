@@ -554,6 +554,154 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         }
       }
 
+      /* Dialogs: rounded, no line under the title, and in dark mode a lighter grey than the page, as #unsaved below. */
+      body dialog.dialog > .content {
+        border: 0;
+        border-radius: 14px;
+        background: var(--sui-primary-background-color);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 12%),
+          0 24px 60px rgb(0 0 0 / 30%);
+        :root[data-theme='dark'] & {
+          background: color-mix(in srgb, #767680 20%, var(--sui-primary-background-color));
+        }
+        & > .header {
+          border: 0;
+          & > .title {
+            font-size: 17px;
+            font-weight: 600;
+          }
+        }
+      }
+      /* A question is a Mac alert: narrow and centred, its buttons sharing the row, red for one that deletes. */
+      body dialog.dialog[role='alertdialog'] > .content {
+        width: min(340px, 100vw - 32px);
+        min-height: 0;
+        padding: 20px 16px 16px;
+        text-align: center;
+        & > .header {
+          height: auto;
+          min-height: 0;
+          margin: 0 0 6px;
+          padding: 0;
+          & > .title {
+            flex: 1;
+            font-size: var(--sui-font-size-default);
+            white-space: normal;
+          }
+          & > .spacer {
+            display: none;
+          }
+        }
+        & > .body {
+          margin: 0 0 14px;
+          /* Sveltia's line height cuts the last line a pixel short, which would give two lines a scrollbar. */
+          padding: 0 0 2px;
+          color: var(--sui-secondary-foreground-color);
+          font-size: var(--sui-font-size-small);
+        }
+        & > .footer {
+          gap: 8px;
+          margin: 0;
+          padding: 0;
+          & > .spacer {
+            display: none;
+          }
+          & > button {
+            flex: 1;
+          }
+        }
+      }
+      html:root:not([data-contrast='more']) dialog.dialog .footer .sui.button.primary:is([data-label^='Διαγραφή'], [data-label^='Delete']) {
+        border-color: transparent;
+        background: #ff3b30;
+        &:hover {
+          background: color-mix(in srgb, #ff3b30 88%, #000);
+        }
+      }
+      /* Menus: a rounded, translucent panel, its choices inset and rounded. */
+      body .sui.popup > .content {
+        border: 0;
+        border-radius: 12px;
+        background: rgb(from var(--sui-primary-background-color) r g b / 85%);
+        backdrop-filter: saturate(180%) blur(20px);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 12%),
+          0 8px 30px rgb(0 0 0 / 18%);
+        :root[data-theme='dark'] & {
+          background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 85%);
+          box-shadow:
+            0 0 0 0.5px rgb(255 255 255 / 10%),
+            0 8px 30px rgb(0 0 0 / 40%);
+        }
+        & [role='menu'] {
+          padding: 5px;
+        }
+        & :is([role^='menuitem'], [role='option']) {
+          margin: 0;
+          border-radius: 7px;
+        }
+        & .divider {
+          width: auto;
+          margin: 5px 10px;
+          background: var(--separator, currentColor);
+        }
+      }
+      /* A chosen photo's details fit their panel beside a scrollbar, rather than scroll sideways too. */
+      body .secondary-sidebar .detail {
+        width: auto;
+      }
+      /* The site's name on the login page, when it takes two lines. */
+      body .logo ~ h1 {
+        text-align: center;
+      }
+      /* Drop-downs, filled like the text fields. */
+      body .sui.combobox > [role='combobox']:not([aria-invalid='true']) {
+        border-color: var(--sui-textbox-border-color);
+        background: var(--sui-textbox-background-color);
+      }
+      /* Toasts: the card of #publish below, only the icon coloured. On a phone the button goes under the text. */
+      body .sui.toast:has(.alert) {
+        filter: none;
+        overflow: visible;
+      }
+      body .sui.toast .sui.alert {
+        gap: 12px;
+        padding: 12px 14px;
+        border: 0;
+        border-radius: 14px;
+        background: rgb(from var(--sui-primary-background-color) r g b / 82%);
+        backdrop-filter: saturate(180%) blur(20px);
+        color: var(--sui-primary-foreground-color);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 12%),
+          0 8px 30px rgb(0 0 0 / 18%);
+        :root[data-theme='dark'] & {
+          background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 82%);
+        }
+        &.error > .icon {
+          color: #ff3b30;
+        }
+        &.success > .icon {
+          color: #34c759;
+        }
+        & > button {
+          border: 0;
+          background: var(--fill);
+          color: var(--sui-primary-accent-color);
+          font-weight: 500;
+        }
+        @media (width < 768px) {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          text-align: start;
+          & > button {
+            grid-column: 2;
+            justify-self: start;
+          }
+        }
+      }
+
       /* Media library ("Αρχεία" page and the photo picker), after Photos: square thumbnails with rounded corners and
          no card behind them, the name small and centred below, the selection a blue ring. Sveltia's checkerboard
          (for transparent images) becomes a plain fill: client photos have none, and it made them look broken. */
@@ -611,6 +759,29 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           outline-color: var(--sui-primary-accent-color);
         }
       }
+      /* The picker's list view: each photo a small rounded tile before its name, all the same size. */
+      body dialog .listbox:not(.grid) .option > button:has(> .preview) {
+        gap: 12px;
+        height: 52px;
+        padding-block: 0;
+        border-radius: 8px;
+        & > .preview {
+          flex: none;
+          height: 40px;
+          padding: 0;
+          border: 0;
+          border-radius: 6px;
+          overflow: hidden;
+          & img {
+            flex: none;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            object-fit: cover;
+          }
+        }
+      }
       /* In the picker the ring marks the chosen photo instead of Sveltia's box around the whole tile. */
       body dialog .listbox.grid .option > button {
         outline: 0 !important;
@@ -627,6 +798,25 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       }
       body .grid-view .grid-body:not(.subfolders) .grid-row {
         overflow: visible;
+        /* From the keyboard, the ring goes round the photo, not the photo and its name. */
+        &:is(:focus, :active) {
+          background: none;
+        }
+        &:focus-visible {
+          outline: 0;
+          & .preview {
+            outline-color: var(--sui-focus-ring-color);
+          }
+        }
+        /* A post without a photo keeps its place as a grey tile. Its last cell is for a workflow the sites don't use. */
+        & > .grid-cell.image:not(:has(> .preview)) {
+          aspect-ratio: 1;
+          border-radius: 10px;
+          background: var(--fill);
+        }
+        & > .grid-cell.status {
+          display: none;
+        }
         &:hover {
           background: none;
         }
@@ -663,10 +853,10 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           opacity: 0;
         }
       }
-      /* What a collection holds (pages, posts, settings) and what a search finds: one card of rows, as in Apple's Settings,
-         each ending in the chevron of something that opens. Sveltia lays them out as a table, the rows of a folder inside a
-         rowgroup; its tick boxes, sorting and "Νέο" button stay as they are. */
-      :is(#collection-container, #page-container .results) .list-view [role='grid'] {
+      /* What a collection holds (pages, posts, settings), the photos as a list and what a search finds: one card of rows, as
+         in Apple's Settings, each ending in the chevron of something that opens. Sveltia lays them out as a table, the rows
+         of a folder inside a rowgroup; its tick boxes, sorting and "Νέο" button stay as they are. */
+      :is(#collection-container, #assets-container, #page-container .results) .list-view [role='grid'] {
         display: block;
         width: auto;
         margin-block: 8px;
@@ -687,11 +877,18 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           align-items: center;
           height: auto;
           min-height: 48px;
-          padding-inline: var(--text) 12px;
+          padding-inline: 16px 12px;
           /* The tick box keeps its place under Sveltia's "select all" one. */
           &:has(> .checkbox) {
             --text: 52px;
             padding-inline-start: 0;
+          }
+          /* A photo, or a post with one, starts with it. */
+          &:has(> .image > .preview) {
+            --text: 60px;
+            &:has(> .checkbox) {
+              --text: 96px;
+            }
           }
           &:hover:not([aria-selected='true']) {
             background: var(--fill);
@@ -727,7 +924,26 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
               padding-block: 12px;
             }
             &.checkbox {
-              width: var(--text);
+              width: 52px;
+            }
+            &.image {
+              /* Never hidden, even empty: Sveltia fetches a photo only once its cell is on screen. */
+              flex: none;
+              & > .preview {
+                width: 32px;
+                height: 32px;
+                margin-inline-end: 12px;
+                padding: 0;
+                border: 0;
+                border-radius: 6px;
+                overflow: hidden;
+                & img {
+                  flex: none;
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                }
+              }
             }
           }
         }
@@ -735,22 +951,6 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       /* A search result: its photo if it has one, its name, then where it is, in grey by the chevron. Sveltia puts the
          place before the name. */
       #page-container .results .list-view [role='grid'] [role='row'] {
-        &:has(> .image > *) {
-          --text: 60px;
-          padding-inline-start: 16px;
-        }
-        & > .image {
-          flex: none;
-          &:empty {
-            display: none;
-          }
-          & > * {
-            width: 32px;
-            height: 32px;
-            margin-inline-end: 12px;
-            border-radius: 6px;
-          }
-        }
         & > .title {
           color: var(--sui-primary-foreground-color);
         }
@@ -767,6 +967,116 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         }
         &::after {
           order: 1;
+        }
+      }
+      /* The same card for the pages that are menus: the settings, and "Μενού" on a phone. Only the settings have icons, and
+         only they all open a page, so only they get the chevron. */
+      #page-container main [role='menu'] {
+        display: block;
+        margin: 8px 16px;
+        padding: 0;
+        border-radius: 12px;
+        background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+        overflow: clip;
+        & > .divider {
+          display: none;
+        }
+        & > .menuitem {
+          position: relative;
+          margin: 0;
+          & ~ .menuitem::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 16px;
+            height: 1px;
+            background: var(--separator, currentColor);
+          }
+          &:has(.icon) ~ .menuitem::before {
+            inset-inline-start: 52px;
+          }
+          & > button {
+            gap: 12px;
+            width: 100%;
+            height: auto;
+            min-height: 48px;
+            margin: 0;
+            padding: 0 12px 0 16px;
+            border-radius: 0;
+            font-size: var(--sui-font-size-default);
+            &:not(:disabled):is(:hover, :focus-visible) {
+              background: var(--fill);
+            }
+            & > .label {
+              flex: 1;
+              padding: 0;
+              text-align: start;
+            }
+            &:has(> .icon)::after {
+              content: 'chevron_right' / '';
+              color: var(--sui-tertiary-foreground-color);
+              font-family: 'Material Symbols Outlined';
+              font-size: 20px;
+              line-height: 1;
+            }
+          }
+        }
+      }
+      /* Its heading, small and grey above the card. */
+      #page-container main section:has(> [role='menu']) > h3 {
+        margin: 16px 32px 0;
+        padding: 0;
+        background: none;
+        color: var(--sui-secondary-foreground-color);
+        font-size: var(--sui-font-size-small);
+        font-weight: 500;
+      }
+      /* And for the sidebar on a phone, where it is a page: the collections, or the photo folders. */
+      @media (width < 768px) {
+        body .primary-sidebar :is([role='tree'], [role='listbox']) .option-group > .inner {
+          display: block;
+          border-radius: 12px;
+          background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+          overflow: clip;
+          & > :is(.treeitem, .option) {
+            position: relative;
+            margin: 0;
+            background: none;
+            & ~ :is(.treeitem, .option)::before {
+              content: '';
+              position: absolute;
+              z-index: 1;
+              inset: 0 0 auto 52px;
+              height: 1px;
+              background: var(--separator, currentColor);
+            }
+            & > :is(.row, button) {
+              gap: 12px;
+              width: 100%;
+              height: 48px;
+              margin: 0;
+              padding: 0 12px 0 16px;
+              border-radius: 0;
+              & > .chevron {
+                display: none;
+              }
+              & > .label {
+                flex: 1;
+                padding: 0;
+                text-align: start;
+              }
+              &::after {
+                content: 'chevron_right' / '';
+                color: var(--sui-tertiary-foreground-color);
+                font-family: 'Material Symbols Outlined';
+                font-size: 20px;
+                line-height: 1;
+              }
+            }
+          }
+        }
+        body .primary-sidebar .option-group > .label {
+          margin-inline: 16px;
+          padding: 0;
         }
       }
       /* A site with nothing but its homepage (onePage, index.js): that page as a document in Pages or Keynote, a picture of it
