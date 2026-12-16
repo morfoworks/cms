@@ -1352,9 +1352,10 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       }
       /* The editor's right-hand rail goes. Of its panels a one-page site only needs the first, the list of errors, and only
          while there are any (a language tab turns red, a field says what is wrong, or the open list has one: Sveltia doesn't
-         draw fields far out of view). Then the rail's button for it sits in the top bar beside Save, in red, and the panel
-         opens beside the preview. In a browser without CSS anchors there is no button, and the toast after a refused save
-         still opens the list. On a phone Sveltia puts the panels in the editor's ⋮ menu, which stays as it is. */
+         draw fields far out of view). Then the rail's button for it sits in the top bar beside Save, in red, and the list
+         covers the preview, so the form keeps its width; with a second language there instead, the list gets a column of its
+         own, as the field to correct may be in that one. In a browser without CSS anchors there is no button, and the toast
+         after a refused save still opens the list. On a phone Sveltia puts the panels in the editor's ⋮ menu, which stays as it is. */
       body .content-editor .sidebar:has(> .sui.select-button-group.tabs) {
         display: none;
         & > .content {
@@ -1366,6 +1367,18 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       }
       body .content-editor:has(.pane-wrapper .header .error, section.field .validation, .sidebar > .content .ref) .sidebar:has(> .sui.select-button-group.tabs) {
         display: flex;
+      }
+      body .content-editor > .body:has(.resizable-pane-group .pane-wrapper > [data-mode='preview']) {
+        position: relative;
+        & > .sidebar > .content {
+          position: absolute;
+          z-index: 2;
+          inset-block: 0;
+          inset-inline: calc(min(650px, 50%) + 1px) 0;
+          width: auto;
+          border: 0;
+          background: var(--sui-primary-background-color);
+        }
       }
       @supports not (anchor-name: --save) {
         body .content-editor .sidebar > .sui.select-button-group.tabs {
@@ -1395,11 +1408,12 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
             aspect-ratio: auto;
             padding-inline: 12px;
             border-radius: 8px !important;
+            background: rgb(from var(--sui-error-foreground-color) r g b / 12%);
             color: var(--sui-error-foreground-color);
             font-size: var(--sui-font-size-default);
             font-weight: 500;
             &:is(:hover, [aria-checked='true']) {
-              background: var(--fill);
+              background: rgb(from var(--sui-error-foreground-color) r g b / 20%);
               color: var(--sui-error-foreground-color);
               box-shadow: none;
             }
