@@ -18,6 +18,9 @@ const photoPhrases = [
   ['του πόρου', 'της εικόνας'],
   ['τον επιλεγμένο πόρο', 'την επιλεγμένη εικόνα'],
   ['τους επιλεγμένους πόρους', 'τις επιλεγμένες εικόνες'],
+  ['τους επιλεγμένους {$count} πόρους', 'τις επιλεγμένες {$count} εικόνες'],
+  ['Η αναφορά σε αυτόν', 'Η αναφορά σε αυτήν'],
+  ['Οι αναφορές σε αυτόν', 'Οι αναφορές σε αυτήν'],
   ['επιλεγμένου πόρου', 'επιλεγμένης εικόνας'],
   ['επιλεγμένων πόρων', 'επιλεγμένων εικόνων'],
   ['όλους τους πόρους', 'όλες τις εικόνες'],
@@ -42,17 +45,59 @@ const photoPhrases = [
   ['Μεταφόρτωση αρχείων', 'Μεταφόρτωση εικόνων'],
 ];
 const photoWords = { πόρος: 'εικόνα', πόρου: 'εικόνας', πόρο: 'εικόνα', πόροι: 'εικόνες', πόρων: 'εικόνων', πόρους: 'εικόνες' };
-// The top bar's switch between the pages and the photos, named for what a client has rather than Sveltia's
-// "Περιεχόμενα" and "Contents" / "Assets". English is built into one of Sveltia's code chunks rather than a locale file; if
-// either string ever moves, the switch just keeps Sveltia's words.
-const englishSwitch = ['contents:`Contents`,assets:`Assets`', 'contents:`Pages`,assets:`Images`'];
+
+// What Sveltia says in its own terms, in the client's, as [Sveltia's, ours]. Whole strings only. Leaving without saving
+// brings a notice, and the next visit an offer to restore: both name the changes "not saved", so they also make sense to
+// someone who chose not to save.
+const greek = [
+  ['Περιεχόμενα', 'Σελίδες', 'contents'],
+  ['Το αντίγραφο ασφαλείας προσχεδίου αποθηκεύτηκε.', 'Οι αλλαγές δεν αποθηκεύτηκαν. Μπορείτε να τις επαναφέρετε την επόμενη φορά.'],
+  ['Επαναφορά προσχεδίου', 'Επαναφορά αλλαγών;'],
+  [
+    'Αυτή η καταχώριση έχει ένα αντίγραφο ασφαλείας από τις {$datetime}. Θέλετε να επαναφέρετε το επεξεργασμένο προσχέδιο;',
+    'Έχετε αλλαγές από τις {$datetime} που δεν αποθηκεύτηκαν.',
+  ],
+  ['Το αντίγραφο ασφαλείας προσχεδίου επαναφέρθηκε.', 'Οι αλλαγές επανήλθαν. Αποθηκεύστε για να δημοσιευτούν.'],
+  ['Το αντίγραφο ασφαλείας προσχεδίου διαγράφηκε.', 'Οι αλλαγές απορρίφθηκαν.'],
+  ['Παρακαλούμε εισαγάγετε ένα έγκυρο URL.', 'Ο σύνδεσμος πρέπει να αρχίζει με https://'],
+  ['Παρακαλούμε εισαγάγετε μια έγκυρη διεύθυνση email.', 'Ελέγξτε τη διεύθυνση email, π.χ. info@example.gr'],
+  ['Επικύρωση', 'Σφάλματα', 'title'],
+  ['Επικύρωση', 'Έλεγχος ξανά', 'validate'],
+];
+const english = [
+  ['Contents', 'Pages', 'contents'],
+  ['Assets', 'Images', 'assets'],
+  ['Draft backup saved.', 'Changes not saved. You can restore them next time.'],
+  ['Restore Draft', 'Restore Changes?'],
+  ['This entry has a backup from {$datetime}. Do you want to restore the edited draft?', 'You have changes from {$datetime} that weren’t saved.'],
+  ['Draft backup restored.', 'Changes restored. Save to publish them.'],
+  ['Draft backup deleted.', 'Changes discarded.'],
+  ['Please enter a valid URL.', 'The link must start with https://'],
+  ['Please enter a valid email.', 'Check the email address, e.g. info@example.com'],
+  ['Validation', 'Errors', 'title'],
+  ['Validate', 'Check Again', 'validate'],
+];
+// A word used in several places is replaced only under its key. Locale files are JSON ("key":"…"), while American English
+// is built into Sveltia's code (key:`…`).
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const reword = (code, words) =>
+  words.reduce(
+    (code, [from, to, key = '\\w+']) => code.replace(new RegExp(`(?<![\\w$])("?${key}"?:)(["\`])${escape(from)}\\2`, 'g'), (_, name, quote) => name + quote + to + quote),
+    code,
+  );
+
+// Sveltia offers to switch to the browser's language, which for a Greek client with an English browser is a banner in
+// English over the Greek CMS. The language stays a choice in the settings.
+const languageOffer = /if\(await [\w$]+\(`newLanguageCta`\)\)return/;
+
 export const clientWords = {
   name: 'sveltia-client-words',
   enforce: 'pre',
   transform(code, id) {
-    if (id.includes('/@sveltia/cms/npm/') && code.includes(englishSwitch[0])) return code.replace(...englishSwitch);
+    if (id.includes('/@sveltia/cms/npm/') && code.includes('contents:`Contents`')) return reword(code, english).replace(languageOffer, 'return');
+    if (/\/@sveltia\/cms\/locales\/en-\w+\.json$/.test(id)) return reword(code, english);
     if (!id.endsWith('/@sveltia/cms/locales/el.json')) return;
-    code = code.replace(/"contents":"[^"]*"/, '"contents":"Σελίδες"');
+    code = reword(code, greek);
     for (const [from, to] of photoPhrases) code = code.replaceAll(from, to);
     return code.replace(/(?<!\p{L})[Ππ]όρ(ος|ου|ο|οι|ων|ους)(?!\p{L})/gu, (word) => {
       const photo = photoWords[word.toLowerCase()];

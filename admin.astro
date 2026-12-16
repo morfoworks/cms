@@ -16,9 +16,8 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       // Sveltia reads its preferences on import, so this runs first.
       // It follows the browser's language: start clients in Greek, only on a first visit, so a language picked later in
       // the CMS settings sticks (Sveltia saves English as "auto", which an English browser keeps).
-      // No draft backups, on every visit. Leaving the editor asks to save or not (below); a backup would bring back
-      // changes the client chose not to save, after a notice saying the backup "αποθηκεύτηκε", which reads as saved.
-      // Closing the tab gets the browser's own prompt.
+      // Draft backups on every visit, so changes left unsaved in any way (the browser's Back, a closed tab, a login that
+      // ran out) are offered again the next time the page is opened. An older version turned them off.
       {
         const key = 'sveltia-cms.prefs';
         let prefs;
@@ -26,7 +25,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           prefs = JSON.parse(localStorage.getItem(key));
         } catch {}
         if (!prefs || typeof prefs !== 'object') prefs = { locale: 'el' };
-        localStorage.setItem(key, JSON.stringify({ ...prefs, useDraftBackup: false }));
+        localStorage.setItem(key, JSON.stringify({ ...prefs, useDraftBackup: true }));
       }
     </script>
     <style is:global>
@@ -42,7 +41,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         order: 1;
         flex: 1 1 0 !important;
       }
-      /* Between the panes, a hairline like Apple's split views, instead of Sveltia's 4px drag strip: nothing to drag. */
+      /* Between the panes, a hairline instead of Sveltia's 4px drag strip: nothing to drag. */
       .resizable-pane-group:has(.pane-wrapper > [data-mode='edit']) > .resizable-handle {
         width: 1px;
         border: 0;
@@ -58,17 +57,17 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         max-width: none;
       }
 
-      /* A calmer editor in the spirit of Apple's grouped forms: system font, system blue, borderless cards, soft filled fields.
+      /* A calmer editor: system font, blue accent, borderless cards, soft filled fields.
          Mostly Sveltia's own theme variables; high-contrast mode is left as Sveltia made it.
          `html:root` outranks Sveltia's theme blocks, `body` its component styles. */
       html:root:not([data-contrast='more']) {
-        --sui-font-family-default: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'Source Sans 3', system-ui, sans-serif;
+        --sui-font-family-default: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
         --sui-control-medium-border-radius: 8px;
         --sui-button-small-border-radius: 6px;
         --sui-textbox-border-radius: 8px;
         --sui-textbox-border-width: 1px;
         --sui-focus-ring-color: rgb(from var(--sui-primary-accent-color) r g b / 45%);
-        /* Apple's ease-out for things that appear (menus, alerts, new list items). */
+        /* The ease-out of things that appear (menus, alerts, new list items). */
         --ease: cubic-bezier(0.32, 0.72, 0, 1);
 
         &[data-theme='light'] {
@@ -90,7 +89,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           --scroll-thumb: rgb(255 255 255 / 30%);
         }
       }
-      /* Scrollbars as near Apple's overlay ones as a browser allows: thin, the thumb alone on a clear track. */
+      /* Quiet scrollbars: thin, the thumb alone on a clear track. */
       body * {
         scrollbar-width: thin;
         scrollbar-color: var(--scroll-thumb) transparent;
@@ -151,7 +150,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       body .content > section.field {
         padding-block: 12px;
       }
-      /* Two levels, like Apple's grouped forms: a section title above each card, small grey field labels inside it.
+      /* Two levels: a section title above each card, small grey field labels inside it.
          No asterisks on required fields (most are), a quiet "Optional" on the rest; Sveltia still refuses to save an
          empty required field and says why. Labels and hints start where the text inside a field starts (8px padding
          + 1px border), not at its rounded edge. */
@@ -200,7 +199,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         --optional: 'Optional';
       }
       /* A field's ⋮ (undo changes, reset, clear) is rarely needed: with a mouse it shows only while you point at or
-         edit that field, as macOS reveals row actions on hover. Touch screens keep it visible. */
+         edit that field. Touch screens keep it visible. */
       @media (hover: hover) {
         body section.field > header .menu-button:not(:focus-visible, [aria-expanded='true']) {
           opacity: 0;
@@ -225,7 +224,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           padding-inline-start: 9px;
         }
       }
-      /* Photos, like Apple's photo wells: the picture itself is the control. Empty, a tile that says "Προσθήκη φωτογραφίας";
+      /* Photos: the picture itself is the control. Empty, a tile that says "Προσθήκη φωτογραφίας";
          chosen, just the picture, which says "Αλλαγή" while you point at it, with a round × to remove it. Clicking either
          does what Sveltia's own "Περιήγηση" or "Αντικατάσταση" button does (script below); those buttons stay in the page,
          out of sight, so the keyboard still reaches them. No "Αρχείο" label, no file path, no paste button, and no
@@ -435,12 +434,11 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           display: none;
         }
       }
-      /* No lone clipboard icon next to "Προσθήκη …": pasting a copied item stays in each item's ⋮ menu, next to "Αντιγραφή",
-         where Apple keeps Paste too (an Edit or context menu, never a bare icon). */
+      /* No lone clipboard icon next to "Προσθήκη …": pasting a copied item stays in each item's ⋮ menu, next to "Αντιγραφή". */
       body .toolbar .sui.button.tertiary.iconic {
         display: none;
       }
-      /* List items: no index number and no up/down arrows (drag the handle to reorder, as in Apple's lists);
+      /* List items: no index number and no up/down arrows (drag the handle to reorder);
          the remaining controls a faint grey, darker while you point at one. */
       body .item > .header {
         & .position,
@@ -455,7 +453,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           color: var(--sui-tertiary-foreground-color);
         }
       }
-      /* Each item is a row, as in a Mac outline (Finder's list view, Mail's sidebar): the chevron first, then the drag
+      /* Each item is a row: the chevron first, then the drag
          handle and the name; ⋮ and × at the far end, shown while you point at the item. Opened, the row stays on top with
          its controls in place, only the chevron turning, and the fields go below. Clicking the name or the row's empty
          space opens and closes it too (script below). Sveltia splits its header into fixed thirds with the name on a
@@ -519,8 +517,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* "Προσθήκη …": plain blue text, like the "Add …" rows of Apple's grouped forms. Apple fills a button grey only
-         where it stands alone (the App Store's "Get"); inside a grey card that reads as a second, muddier card.
+      /* "Προσθήκη …": plain blue text: filled grey, inside a grey card, it would read as a second, muddier card.
          Pointing shows a faint fill so the target is clear with a mouse; pressing dims it; the text stays blue
          (Sveltia turns it black). */
       body .sui.button.tertiary:not([role='radio']) {
@@ -537,7 +534,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           transition-duration: 0s;
         }
       }
-      /* Dialog buttons in Apple's order and weight: a neutral "Άκυρο" first, the blue default action last, at the
+      /* Dialog buttons by order and weight: a neutral "Άκυρο" first, the blue default action last, at the
          corner the eye ends on. Sveltia puts the action first and outlines "Άκυρο" in blue. */
       body dialog .footer {
         & .sui.button.primary {
@@ -573,7 +570,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* A question is a Mac alert: narrow and centred, its buttons sharing the row, red for one that deletes. */
+      /* A question is an alert: narrow and centred, its buttons sharing the row, red for one that deletes. */
       body dialog.dialog[role='alertdialog'] > .content {
         width: min(340px, 100vw - 32px);
         min-height: 0;
@@ -789,7 +786,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           outline-color: var(--sui-primary-accent-color);
         }
       }
-      /* The tick box sits on the photo, 8px in from its bottom-right corner, as in Photos' select mode: a white ring
+      /* The tick box sits on the photo, 8px in from its bottom-right corner: a white ring
          when empty, blue with a white tick when chosen. With a mouse the empty rings show only while you point at a
          photo or once something is chosen; touch screens keep them. */
       /* Room above the first row for the selection ring, which the scrolling grid would otherwise clip. */
@@ -853,8 +850,8 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           opacity: 0;
         }
       }
-      /* What a collection holds (pages, posts, settings), the photos as a list and what a search finds: one card of rows, as
-         in Apple's Settings, each ending in the chevron of something that opens. Sveltia lays them out as a table, the rows
+      /* What a collection holds (pages, posts, settings), the photos as a list and what a search finds: one card of rows,
+         each ending in the chevron of something that opens. Sveltia lays them out as a table, the rows
          of a folder inside a rowgroup; its tick boxes, sorting and "Νέο" button stay as they are. */
       :is(#collection-container, #assets-container, #page-container .results) .list-view [role='grid'] {
         display: block;
@@ -1079,7 +1076,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           padding: 0;
         }
       }
-      /* A site with nothing but its homepage (onePage, index.js): that page as a document in Pages or Keynote, a picture of it
+      /* A site with nothing but its homepage (onePage, index.js): that page as a document, a picture of it
          with its name below, and all of it opens the editor. It is the same row restyled; the picture is ours (#thumbnail,
          thumbnail.ts), laid over the row's empty ::before by its anchor name, so nothing is added to Sveltia's markup. If
          that markup changes, or in a browser without anchors, the row stays a row. */
@@ -1207,7 +1204,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       body dialog .wrapper > .nav:not(:has(.option ~ .option, .option-group ~ .option-group)) {
         display: none;
       }
-      /* Switches (editor or photos, grid or list, a language, the preview) are Apple segmented controls: a grey track,
+      /* Switches (editor or photos, grid or list, a language, the preview) are segmented controls: a grey track,
          the chosen segment raised. Sveltia draws some as tabs, others as blue text. */
       body .sui.select-button-group {
         gap: 0;
@@ -1234,8 +1231,8 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* The editor's title at toolbar-title size, semibold. "Σελίδες › Κύρια σελίδα" shows only "Κύρια σελίδα", as Apple
-         titles a page beside its back arrow, which already leads to the parent. The " › " is bare text, so the heading's
+      /* The editor's title at toolbar-title size, semibold. "Σελίδες › Κύρια σελίδα" shows only "Κύρια σελίδα":
+         the back arrow beside it already leads to the parent. The " › " is bare text, so the heading's
          own text shrinks to nothing and only the page's name keeps a size. :has() keeps that to the two-name title: if
          Sveltia changes the markup, its own "Σελίδες › Κύρια σελίδα" comes back. */
       body .content-editor [role="toolbar"] h2 {
@@ -1271,7 +1268,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           display: none;
         }
       }
-      /* On a phone that switch is the bar along the bottom: an Apple tab bar, each page an icon over its small name, the
+      /* On a phone that switch is the bar along the bottom: a tab bar, each page an icon over its small name, the
          current one blue. */
       body .bottom-navigation {
         --sui-bottom-navigation-border-color: var(--separator, var(--sui-secondary-border-color));
@@ -1301,7 +1298,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* A new post or photo on a phone: a blue + at the end of the top bar, as in Apple's lists. Sveltia floats a round button
+      /* A new post or photo on a phone: a blue + at the end of the top bar. Sveltia floats a round button
          over the list, from inside that same bar. */
       @media (width < 768px) {
         body .sui.toolbar .floating-action-button-wrapper {
@@ -1336,7 +1333,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* On/off switches, as Apple draws them: a white knob on a plain track. Sveltia lets a label that takes two lines
+      /* On/off switches: a white knob on a plain track. Sveltia lets a label that takes two lines
          squeeze the track, which left the knob of a switch that is on hanging off its end. */
       body .sui.switch > span {
         flex: none;
@@ -1353,14 +1350,77 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       html:root:not([data-contrast='more']) .sui.switch[aria-checked='false'] > span {
         background: var(--fill-hover);
       }
-      /* The editor's right-hand rail goes, with the panel it opens. Of its four panels a one-page site has no use for
-         three (Slug, Backlinks, and History, which lists git commits), and Validation repeats the errors each field
-         already shows. On a phone Sveltia puts them in the editor's ⋮ menu instead, which stays as it is. */
+      /* The editor's right-hand rail goes. Of its panels a one-page site only needs the first, the list of errors, and only
+         while there are any (a language tab turns red, a field says what is wrong, or the open list has one: Sveltia doesn't
+         draw fields far out of view). Then the rail's button for it sits in the top bar beside Save, in red, and the panel
+         opens beside the preview. In a browser without CSS anchors there is no button, and the toast after a refused save
+         still opens the list. On a phone Sveltia puts the panels in the editor's ⋮ menu, which stays as it is. */
       body .content-editor .sidebar:has(> .sui.select-button-group.tabs) {
         display: none;
+        & > .content {
+          margin: 0;
+          border: 0;
+          border-inline-start: 1px solid var(--separator, var(--sui-secondary-border-color));
+          border-radius: 0;
+        }
+      }
+      body .content-editor:has(.pane-wrapper .header .error, section.field .validation, .sidebar > .content .ref) .sidebar:has(> .sui.select-button-group.tabs) {
+        display: flex;
+      }
+      @supports not (anchor-name: --save) {
+        body .content-editor .sidebar > .sui.select-button-group.tabs {
+          display: none;
+        }
+      }
+      @supports (anchor-name: --save) {
+        body .content-editor > .toolbar [aria-keyshortcuts='Control+S'] {
+          anchor-name: --save;
+        }
+        body .content-editor .sidebar > .sui.select-button-group.tabs {
+          display: block;
+          width: 0;
+          padding: 0;
+          & button[role='radio'] {
+            display: none;
+          }
+          & button[role='radio']:first-of-type {
+            position: fixed;
+            position-anchor: --save;
+            top: anchor(top);
+            right: calc(anchor(left) + 8px);
+            display: flex;
+            gap: 6px;
+            width: auto;
+            height: anchor-size(height);
+            aspect-ratio: auto;
+            padding-inline: 12px;
+            border-radius: 8px !important;
+            color: var(--sui-error-foreground-color);
+            font-size: var(--sui-font-size-default);
+            font-weight: 500;
+            &:is(:hover, [aria-checked='true']) {
+              background: var(--fill);
+              color: var(--sui-error-foreground-color);
+              box-shadow: none;
+            }
+            & > .icon {
+              display: none;
+            }
+            &::before {
+              content: 'error' / '';
+              font-family: 'Material Symbols Outlined';
+              font-size: 20px;
+              font-weight: 400;
+              line-height: 1;
+            }
+            &::after {
+              content: attr(aria-label);
+            }
+          }
+        }
       }
       /* Sveltia rounds the editor's top corner and draws an edge where it meets the rail, as two cards side by side.
-         Without the rail the editor reaches the window's edge, square like Apple's panes. */
+         Without the rail the editor reaches the window's edge, square. */
       body .content-editor .content-area:has(+ .sidebar > .sui.select-button-group.tabs) {
         border-inline-end: 0;
         border-start-end-radius: 0;
@@ -1391,7 +1451,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         }
       }
 
-      /* Leaving with unsaved changes: a Mac alert. Narrow and centred, the buttons stacked with "Αποθήκευση" first and
+      /* Leaving with unsaved changes: an alert. Narrow and centred, the buttons stacked with "Αποθήκευση" first and
          the default, so Return saves and Escape cancels. */
       #unsaved {
         width: 280px;
@@ -1408,7 +1468,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         &::backdrop {
           background: rgb(0 0 0 / 20%);
         }
-        /* Dark mode raises it onto a lighter grey, as Apple draws its dark alerts. */
+        /* Dark mode raises it onto a lighter grey. */
         :root[data-theme='dark'] & {
           background: color-mix(in srgb, #767680 20%, var(--sui-primary-background-color));
         }
@@ -1451,7 +1511,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      /* Publishing after a save (publish.ts): a translucent card at the bottom centre, like a Mac notification, that leaves
+      /* Publishing after a save (publish.ts): a translucent card at the bottom centre that leaves
          the editor free. A thin bar along its bottom edge fills as the site is rebuilt; a green tick and "Προβολή" once
          it is live. Sveltia's own toasts sit bottom right, or bottom centre on narrow screens, where this card moves up. */
       #publish {
@@ -1619,15 +1679,14 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       import './publish';
       import './thumbnail';
 
-      // Leaving the editor with unsaved changes asks first, as a Mac app does when you close a document; Sveltia would drop
-      // them. Its Save button is enabled exactly while there is something to save (always, for a page not yet created).
+      // Leaving the editor with unsaved changes asks first; Sveltia would just leave. Its Save button is enabled exactly while there is something to save (always, for a page not yet created).
       // Leaving is the back button or Alt+2 (the photos); closing the tab gets the browser's own prompt.
       const saveButton = () => document.querySelector<HTMLElement>('.content-editor > .toolbar [aria-keyshortcuts="Control+S"]');
       const unsaved = () => saveButton()?.getAttribute('aria-disabled') === 'false';
       const exits = '[aria-controls="page-container"] [role="radio"][aria-checked="false"], .content-editor .back';
       const words = {
-        el: ['Να αποθηκευτούν οι αλλαγές;', 'Αν δεν τις αποθηκεύσετε, θα χαθούν.', 'Αποθήκευση', 'Να μην αποθηκευτούν', 'Ακύρωση'],
-        en: ['Save your changes?', "If you don't save them, they will be lost.", 'Save', "Don't Save", 'Cancel'],
+        el: ['Να αποθηκευτούν οι αλλαγές;', 'Αν όχι, μπορείτε να τις επαναφέρετε την επόμενη φορά.', 'Αποθήκευση', 'Να μην αποθηκευτούν', 'Ακύρωση'],
+        en: ['Save your changes?', 'If not, you can restore them next time.', 'Save', "Don't Save", 'Cancel'],
       };
       const dialog = document.querySelector<HTMLDialogElement>('#unsaved')!;
       let leaving = false;
@@ -1712,7 +1771,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           item.querySelector<HTMLElement>(':scope > .header > .start > [aria-expanded]')?.click();
       });
 
-      // List items open and close like a disclosure group in Apple's apps: the item eases between its row and its full
+      // List items open and close smoothly: the item eases between its row and its full
       // height as its fields fade. Sveltia swaps the two at once, so closing holds the click until the item has shrunk to
       // its row (--row, set only where the row layout applies), and opening holds the item at its row while Sveltia draws
       // the fields (a frame after they reach the screen), then eases to their height. Clicks meanwhile are dropped.

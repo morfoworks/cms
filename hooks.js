@@ -14,7 +14,7 @@ export default {
   'divider between the panes (layout, hairline)': '.resizable-pane-group > .resizable-handle',
   'field labels (Προαιρετικό, field rhythm)': '.content > section.field[data-key-path] > header h4',
   'field menus (hover-only)': 'section.field > header .menu-button',
-  'editor side rail (hidden)': '.content-editor .content-area + .sidebar > .sui.select-button-group.tabs',
+  'editor side rail (hidden, its errors button in the top bar)': '.content-editor .content-area + .sidebar > .sui.select-button-group.tabs button[role="radio"]:first-of-type',
   'list item header and body (row layout, open and close motion)': '.item:has(> .item-body) > .header > .start > button[aria-expanded]',
 };
 export const pagesList = {
@@ -32,7 +32,7 @@ export const searchResults = {
 };
 // A folder of posts again: its delete question, with a post ticked, and the account menu.
 export const deleteAlert = {
-  'question (Mac alert)': "dialog.dialog[role='alertdialog'] > .content > .header > .title",
+  'question (alert)': "dialog.dialog[role='alertdialog'] > .content > .header > .title",
   'delete button (red)': "dialog.dialog .footer .sui.button.primary:is([data-label^='Διαγραφή'], [data-label^='Delete'])",
 };
 export const accountMenu = {
