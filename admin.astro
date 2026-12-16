@@ -1301,6 +1301,41 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
+      /* A new post or photo on a phone: a blue + at the end of the top bar, as in Apple's lists. Sveltia floats a round button
+         over the list, from inside that same bar. */
+      @media (width < 768px) {
+        body .sui.toolbar .floating-action-button-wrapper {
+          display: flex;
+          position: static;
+          gap: 4px;
+          margin-inline-start: auto;
+          & > button {
+            width: 44px;
+            height: 44px;
+            border: 0;
+            background: none;
+            box-shadow: none;
+            color: var(--sui-primary-accent-color);
+            &:not(:disabled):is(:hover, :focus) {
+              background: none;
+              color: var(--sui-primary-accent-color);
+            }
+            &:active {
+              opacity: 0.5;
+            }
+            & > .icon {
+              font-size: 26px;
+            }
+            &.primary > .icon {
+              font-size: 0;
+              &::before {
+                content: 'add' / '';
+                font-size: 30px;
+              }
+            }
+          }
+        }
+      }
       /* On/off switches, as Apple draws them: a white knob on a plain track. Sveltia lets a label that takes two lines
          squeeze the track, which left the knob of a switch that is on hanging off its end. */
       body .sui.switch > span {

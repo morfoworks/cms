@@ -2,7 +2,7 @@
 // renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
 // what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
 // pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection, searchResults
-// on a search, phonePhotos and phoneSettings at phone width, the rest where their comments say.
+// on a search, phonePhotos, phoneAdd and phoneSettings at phone width, the rest where their comments say.
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
   'back button (unsaved-changes alert)': '.content-editor .back',
@@ -50,6 +50,10 @@ export const phonePhotos = {
   'bottom bar (tab bar)': ".bottom-navigation .sui.toolbar.primary [aria-controls='page-container'] button[role='radio'] .icon",
   'photo folders (one card)': '.primary-sidebar [role="listbox"] .option-group > .inner > .option > button',
   'photo folders (the second row for the same photos)': '.primary-sidebar .listbox .option-group .option ~ .option',
+};
+// On a phone: a folder of posts (#/collections/<name>), and the photos (#/assets/-/all).
+export const phoneAdd = {
+  'add button (in the top bar)': "#page-container .sui.toolbar.primary .floating-action-button-wrapper > button.primary > .icon",
 };
 export const phoneSettings = {
   'on/off switch (its track keeps its width)': ".sui.switch[role='switch'][aria-checked] > span",
