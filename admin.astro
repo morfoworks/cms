@@ -1248,6 +1248,42 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           font-size: 15px;
         }
       }
+      /* The back arrow and the title are one button: the arrow's own area, hover and focus ring reach over the title. A phone has no
+         title there, and in a browser without CSS anchors the arrow is the button. */
+      @media (width >= 768px) {
+        @supports (anchor-name: --title) {
+          body .content-editor > .toolbar > .inner {
+            position: relative;
+            & h2 .truncated-text {
+              anchor-name: --title;
+            }
+            & .back {
+              anchor-name: --back;
+              &:is(:hover, :active, :focus-visible) {
+                background: none;
+              }
+              &::before {
+                content: '';
+                position: absolute;
+                inset: anchor(--back top) calc(anchor(--title right) - 10px) anchor(--back bottom) anchor(--back left);
+                border-radius: 8px;
+              }
+              &:hover::before {
+                background: var(--fill);
+              }
+              &:active::before {
+                background: var(--fill-hover);
+              }
+              &:focus-visible {
+                outline: none;
+              }
+              &:focus-visible::before {
+                outline: 2px solid var(--sui-focus-ring-color);
+              }
+            }
+          }
+        }
+      }
       /* The top bar: Sveltia's editor and photos switch is two bare icons, labelled only for screen readers; words
          instead. The "+" menu goes: a one-page site has no entries to create, and photos upload from the library. */
       body .sui.toolbar.primary {
