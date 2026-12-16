@@ -1,4 +1,4 @@
-// After a save, how publishing is going, as Mail shows a message sending: a quiet card at the bottom of the page that
+// After a save, how publishing is going: a quiet card at the bottom of the page that
 // never blocks editing, until the site is live with the change.
 //
 // Sveltia commits each save to the repo and Cloudflare Pages rebuilds the site, usually in about 40 seconds; Sveltia
@@ -84,12 +84,8 @@ const track = async () => {
   tracking = true;
   for (let publishing = stored(); publishing; publishing = stored()) {
     const elapsed = Date.now() - publishing.savedAt;
-    if (elapsed > giveUpAfter) {
-      localStorage.removeItem(key);
-      show('unconfirmed');
-      break;
-    }
-    show(elapsed > slowAfter ? 'slow' : 'publishing');
+    const late = elapsed > giveUpAfter;
+    if (!late) show(elapsed > slowAfter ? 'slow' : 'publishing');
     // The bar glides to where it should be by the next check.
     progress(elapsed + every);
     if (elapsed >= firstCheck) {
@@ -98,6 +94,8 @@ const track = async () => {
       const latest = stored();
       if (committedAt !== undefined && latest && committedAt >= latest.since) {
         localStorage.removeItem(key);
+        // Found live on a later visit: old news.
+        if (late) break;
         bar.style.transform = 'scaleX(1)';
         await sleep(300);
         show('done');
@@ -106,6 +104,11 @@ const track = async () => {
         hideTimer = setTimeout(fade, 6000);
         break;
       }
+    }
+    if (late) {
+      localStorage.removeItem(key);
+      show('unconfirmed');
+      break;
     }
     await sleep(every);
   }
@@ -143,7 +146,5 @@ try {
   console.error('Publishing status unavailable', error);
 }
 
-// A save from an earlier visit still publishing: carry on; one long finished or abandoned: forget it.
-const earlier = stored();
-if (earlier && Date.now() - earlier.savedAt < giveUpAfter) track();
-else localStorage.removeItem(key);
+// A save from an earlier visit: carry on if it is still publishing, and say so if it never went live.
+track();
