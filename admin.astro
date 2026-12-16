@@ -663,10 +663,10 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           opacity: 0;
         }
       }
-      /* What a collection holds (pages, posts, settings): one card of rows, as in Apple's Settings, each ending in the
-         chevron of something that opens. Sveltia lays them out as a table, the rows of a folder inside a rowgroup; its
-         tick boxes, sorting and "Νέο" button stay as they are. */
-      #collection-container .list-view [role='grid'] {
+      /* What a collection holds (pages, posts, settings) and what a search finds: one card of rows, as in Apple's Settings,
+         each ending in the chevron of something that opens. Sveltia lays them out as a table, the rows of a folder inside a
+         rowgroup; its tick boxes, sorting and "Νέο" button stay as they are. */
+      :is(#collection-container, #page-container .results) .list-view [role='grid'] {
         display: block;
         width: auto;
         margin-block: 8px;
@@ -730,6 +730,43 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
               width: var(--text);
             }
           }
+        }
+      }
+      /* A search result: its photo if it has one, its name, then where it is, in grey by the chevron. Sveltia puts the
+         place before the name. */
+      #page-container .results .list-view [role='grid'] [role='row'] {
+        &:has(> .image > *) {
+          --text: 60px;
+          padding-inline-start: 16px;
+        }
+        & > .image {
+          flex: none;
+          &:empty {
+            display: none;
+          }
+          & > * {
+            width: 32px;
+            height: 32px;
+            margin-inline-end: 12px;
+            border-radius: 6px;
+          }
+        }
+        & > .title {
+          color: var(--sui-primary-foreground-color);
+        }
+        & > .collection {
+          order: 1;
+          max-width: 40%;
+          margin-inline: 12px 4px;
+          color: var(--sui-tertiary-foreground-color);
+          text-overflow: ellipsis;
+          /* With one page and its photos, every result would name the same place. */
+          .one-page & {
+            display: none;
+          }
+        }
+        &::after {
+          order: 1;
         }
       }
       /* A site with nothing but its homepage (onePage, index.js): that page as a document in Pages or Keynote, a picture of it
@@ -836,10 +873,12 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       }
 
       /* A sidebar with one thing in it goes, and what it lists gets the room: the one collection of pages, or the one media
-         folder, which Sveltia lists twice ("Όλοι οι πόροι" and "Γενικοί πόροι", same photos). With more, it stays. */
+         folder, which Sveltia lists twice ("Όλοι οι πόροι" and "Γενικοί πόροι", same photos). With more, it stays. A search
+         shows either sidebar, so it follows both rules: otherwise typing would bring the sidebar back. */
       body .resizable-pane:is(
           :has(> .primary-sidebar [aria-controls='collection-container']):not(:has([role='treeitem'] ~ [role='treeitem'], .option-group ~ .option-group)),
-          :has(> .primary-sidebar [aria-controls='assets-container']):not(:has(.option ~ .option ~ .option))
+          :has(> .primary-sidebar [aria-controls='assets-container']):not(:has(.option ~ .option ~ .option)),
+          :has(> .primary-sidebar):has(~ .resizable-pane .results):not(:has([role='treeitem'] ~ [role='treeitem'], .option-group ~ .option-group, .option ~ .option ~ .option))
         ) {
         display: none;
         & + .resizable-handle {

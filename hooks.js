@@ -1,7 +1,7 @@
 // The parts of Sveltia that admin.astro hooks into, for the demo's `pnpm test:cms` to look for. A Sveltia upgrade that
 // renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
 // what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
-// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection,
+// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection, searchResults on a search,
 // phonePhotos and phoneSettings at phone width.
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
@@ -25,6 +25,10 @@ export const pagesList = {
 export const postsList = {
   'rows (one card)': "#collection-container .list-view [role='grid'] > [role='rowgroup'] > [role='row'] > .title[role='gridcell']",
   'tick boxes (row layout)': "#collection-container .list-view [role='row'] > .checkbox[role='gridcell']",
+};
+// The page of search results (#/search/<words>).
+export const searchResults = {
+  'rows (one card, name before place)': "#page-container .results .list-view [role='grid'] > [role='row'] > .collection[role='gridcell'] + .title[role='gridcell']",
 };
 // On a phone: the list of photo folders (#/assets), and Settings › Contents (#/settings/contents) as an admin.
 export const phonePhotos = {
