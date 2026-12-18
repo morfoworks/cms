@@ -48,7 +48,8 @@ const photoWords = { πόρος: 'εικόνα', πόρου: 'εικόνας', �
 
 // What Sveltia says in its own terms, in the client's, as [Sveltia's, ours]. Whole strings only. Leaving without saving
 // brings a notice, and the next visit an offer to restore: both name the changes "not saved", so they also make sense to
-// someone who chose not to save.
+// someone who chose not to save. The demo's welcome says what a visitor can do there without naming Sveltia, and drops
+// the hint to erase data in the settings, which a visitor doesn't see; short enough to fit the dialog without scrolling.
 const greek = [
   ['Περιεχόμενα', 'Σελίδες', 'contents'],
   ['Το αντίγραφο ασφαλείας προσχεδίου αποθηκεύτηκε.', 'Οι αλλαγές δεν αποθηκεύτηκαν. Μπορείτε να τις επαναφέρετε την επόμενη φορά.'],
@@ -63,6 +64,18 @@ const greek = [
   ['Παρακαλούμε εισαγάγετε μια έγκυρη διεύθυνση email.', 'Ελέγξτε τη διεύθυνση email, π.χ. info@example.gr'],
   ['Επικύρωση', 'Σφάλματα', 'title'],
   ['Επικύρωση', 'Έλεγχος ξανά', 'validate'],
+  ['Καλώς ήρθατε στην επίδειξη του Sveltia CMS', 'Δοκιμάστε ελεύθερα', 'title'],
+  [
+    'Εξερευνήστε ελεύθερα το CMS και επεξεργαστείτε το δείγμα περιεχομένου. Οι αλλαγές σας αποθηκεύονται μόνο σε αυτό τον φυλλομετρητή. Τίποτα δεν δημοσιεύεται στο διαδίκτυο και κανείς άλλος δεν μπορεί να τις δει.',
+    'Αλλάξτε τα κείμενα και τις εικόνες της σελίδας και δείτε αμέσως το αποτέλεσμα.',
+    'description',
+  ],
+  [
+    'Για να ξεκινήσετε από την αρχή με το αρχικό περιεχόμενο, επιλέξτε Διαγραφή όλων των δεδομένων στις Ρυθμίσεις > Διαχείριση δεδομένων.',
+    'Οι αλλαγές μένουν μόνο σε αυτή τη συσκευή. Δεν δημοσιεύονται και δεν τις βλέπει κανείς άλλος.',
+    'reset_hint',
+  ],
+  ['Ας ξεκινήσουμε', 'Ξεκινήστε', 'button_label'],
 ];
 const english = [
   ['Contents', 'Pages', 'contents'],
@@ -76,6 +89,17 @@ const english = [
   ['Please enter a valid email.', 'Check the email address, e.g. info@example.com'],
   ['Validation', 'Errors', 'title'],
   ['Validate', 'Check Again', 'validate'],
+  ['Welcome to Sveltia CMS Demo', 'Try It Out', 'title'],
+  [
+    'Feel free to explore the CMS and edit the sample content. Your changes are only saved in this browser. Nothing is published online, and no one else can see them.',
+    'Change the text and images on the page and see the result right away.',
+    'description',
+  ],
+  [
+    'To start over with the original content, select Erase All Data under Settings > Data Management.',
+    'Your changes stay on this device. They are not published, and no one else can see them.',
+    'reset_hint',
+  ],
 ];
 // A word used in several places is replaced only under its key. Locale files are JSON ("key":"…"), while American English
 // is built into Sveltia's code (key:`…`).
