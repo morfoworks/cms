@@ -4,8 +4,8 @@
 // in Sveltia's code at build time. If a Sveltia upgrade moves either part, everyone sees every setting again and the demo's
 // `pnpm test:cms` says so.
 const forClients = ['account', 'appearance', 'language', 'accessibility'];
-const role = /\b\w+\.account\?\.role\b/;
-const lastPanel = /\{key:`developer`,icon:`code_xml`,component:\w+\}\]/;
+const role = /[\w$]+\.account\?\.role\b/;
+const lastPanel = /\{key:`developer`,icon:`code_xml`,component:[\w$]+\}\]/;
 
 export const clientSettings = {
   name: 'sveltia-client-settings',
