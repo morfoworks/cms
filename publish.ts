@@ -8,7 +8,8 @@
 // client's computer doesn't matter, and a slower build of an earlier save doesn't count. No build.json (the demo, or
 // `astro dev`) means no status. The status survives a reload or a closed tab: it picks up again on the next visit.
 import CMS from '@sveltia/cms';
-import { showPublished } from './thumbnail';
+import { forgetHomepages } from './preview';
+import { drawPublished } from './thumbnail';
 
 const url = '/admin/build.json';
 const key = 'morfoworks-cms.publishing';
@@ -88,8 +89,9 @@ const track = async () => {
     if (!late) show(elapsed > slowAfter ? 'slow' : 'publishing');
     // The bar glides to where it should be by the next check.
     progress(elapsed + every);
+    let committedAt: number | undefined;
     if (elapsed >= firstCheck) {
-      const committedAt = await builtFrom().catch(() => undefined);
+      committedAt = await builtFrom().catch(() => undefined);
       // Another save may have come in while this one was checked: that one decides.
       const latest = stored();
       if (committedAt !== undefined && latest && committedAt >= latest.since) {
@@ -99,13 +101,15 @@ const track = async () => {
         bar.style.transform = 'scaleX(1)';
         await sleep(300);
         show('done');
-        showPublished();
+        forgetHomepages();
+        drawPublished();
         const fade = () => (card.matches(':hover, :focus-within') ? (hideTimer = setTimeout(fade, 1000)) : hide());
         hideTimer = setTimeout(fade, 6000);
         break;
       }
     }
-    if (late) {
+    // A check that failed (no connection, say) tells nothing: try again.
+    if (late && committedAt !== undefined) {
       localStorage.removeItem(key);
       show('unconfirmed');
       break;

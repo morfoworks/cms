@@ -1,8 +1,8 @@
-// The parts of Sveltia that admin.astro hooks into, for the demo's `pnpm test:cms` to look for. A Sveltia upgrade that
-// renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the test names
-// what is gone. Keep in step with admin.astro's selectors. The default export is looked for in the editor, pagesList on the
-// pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection, searchResults
-// on a search, phonePhotos, phoneAdd and phoneSettings at phone width, the rest where their comments say.
+// The parts of Sveltia that admin.astro and admin.css hook into, for the demo's `pnpm test:cms` to look for. A Sveltia
+// upgrade that renames one makes that feature quietly stop (its script finds nothing, its style matches nothing), so the
+// test names what is gone. Keep in step with their selectors. The default export is looked for in the editor, pagesList on
+// the pages list (#/collections/<name>) of a site with one page, postsList on the list of a folder collection,
+// searchResults on a search, phonePhotos, phoneAdd and phoneSettings at phone width, the rest where their comments say.
 export default {
   'Save button (unsaved-changes alert)': '.content-editor > .toolbar [aria-keyshortcuts="Control+S"][aria-disabled][data-label]',
   'back button (unsaved-changes alert)': '.content-editor .back',

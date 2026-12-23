@@ -13,21 +13,22 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 ## Files
 
 - `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) and whether the site is one page as a virtual module, the Vite plugins, and `/admin/build.json` (the time of the commit each build is made from; not on the demo).
-- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, draft backups on), restyles Sveltia (lists and search results, the editor, the photos, settings, menus, dialogs, toasts), and adds the unsaved-changes dialog and photo-field clicks. While a field has an error, Sveltia's own button for its list of errors sits beside Save, and the list covers the preview.
+- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, draft backups on) and adds the unsaved-changes dialog and photo-field clicks.
+- `admin.css`: its look, over Sveltia's (lists and search results, the editor, the photos, settings, menus, dialogs, toasts). While a field has an error, Sveltia's own button for its list of errors sits beside Save, and the list covers the preview. With the system's high contrast on, Sveltia's colours stay.
 - `preview.ts`: the live preview of the site's real homepage.
 - `publish.ts`: after a save, a card showing publishing until the site's `build.json` has the save, then "Δημοσιεύτηκε". It hooks Sveltia's `preSave`/`postSave` events, not its markup.
 - `thumbnail.ts`: the picture of the homepage on the pages list, only where `config.yml` has nothing else to edit (any other site gets a list of rows), laid over Sveltia's row by a CSS anchor rather than put in its markup.
 - `words.js`: Sveltia's wording for a client, in Greek and English (photos are "εικόνες", pages "Σελίδες", a draft backup "αλλαγές που δεν αποθηκεύτηκαν"), and no banner offering to switch to the browser's language.
 - `language-picker.js`: on a phone, where Sveltia shows the form or the preview, picking a language in the preview keeps the preview open. It edits Sveltia's code at build time.
 - `client-settings.js`: which CMS settings a client sees (account, appearance, language, accessibility). An account with the admin role on the login Worker sees them all. It edits Sveltia's code at build time.
-- `hooks.js`: the Sveltia selectors `admin.astro` relies on, which the demo's `pnpm test:cms` looks for.
+- `hooks.js`: the Sveltia selectors `admin.astro` and `admin.css` rely on, which the demo's `pnpm test:cms` looks for.
 - `package.json`: pins `@sveltia/cms` to an exact version.
 
 ## What a site must provide
 
 - Languages: the first in `locales` is served at `/`, each other under `/<locale>/`.
 - In `config.yml`, a file entry named `content` holding the homepage's fields, which is what gets the live preview.
-- In `config.yml`, an optional photo as a required group with an optional `src` (the demo's `hero.image`), and a schema that takes an empty `src` as no photo (`optionalImage` in the demo's `site.ts`). Sveltia puts a tick box above an optional group, and gives a required photo no × to remove it.
+- In `config.yml`, an optional photo as a required group with an optional `src` (the demo's `hero.image`), and a schema that takes an empty `src` as no photo (`optionalImage` in the demo's `site.ts`). Sveltia puts a tick box above an optional group, and gives a required photo no × to remove it. Name the photo's description `alt` and put it after the photo: the form hides it until there is a photo.
 - In `config.yml`, `type: email` or `type: url` on a text field the schema checks as one, and a schema that takes an optional text as missing (`alt` in the demo's `site.ts`): Sveltia leaves an empty optional field out of the file. A value the form accepts and the build refuses stops the site publishing.
 - Every client-editable element of the homepage marked with the `data-cms*` attributes listed at the top of `preview.ts`. Plain-text paragraphs split on blank lines, as the preview splits them.
 
@@ -47,7 +48,7 @@ The tag is the version. Every release bumps the patch number (v1.0.1, v1.0.2), n
 
 ## Upgrading Sveltia
 
-Change the pin in `package.json` and release as above. If the demo's hook check fails, it names what Sveltia renamed: fix that selector in `admin.astro` and in `hooks.js`. pnpm refuses package versions younger than its minimum release age, so a site installing a brand-new Sveltia either waits until it is old enough or lists it under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`.
+Change the pin in `package.json` and release as above. If the demo's hook check fails, it names what Sveltia renamed: fix that selector in `admin.css` or `admin.astro`, and in `hooks.js`. pnpm refuses package versions younger than its minimum release age, so a site installing a brand-new Sveltia either waits until it is old enough or lists it under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`.
 
 ## Trying a change locally
 

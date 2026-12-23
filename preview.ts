@@ -10,7 +10,7 @@
 //     and data-cms-index shows the position as 01, 02, ...
 //   data-cms-section="a"       the block that shows top-level field `a`
 //   data-key-path="a.b"        fixed text that belongs to field a.b (a "Call" button, an "Address" label): only opens it
-// Something the built page doesn't render yet (e.g. a photo for a section that had none) appears after saving.
+// Something the built page doesn't render yet (e.g. a photo for a section that had none) appears once a save is published.
 // Each mark also becomes a `data-key-path`, Sveltia's link between preview and form: clicking a marked element opens its field,
 // focusing a field scrolls the preview to it, and Sync Scrolling pairs the outermost one at the top of each pane (the sections).
 // Clicking anything else opens the nearest marked block around it, so give every visible bit of a field one of these marks.
@@ -28,12 +28,22 @@ type Image = { src?: string; alt?: string } | undefined;
 
 const { createElement: h, useEffect, useRef, useState } = CMS.React;
 
+// Each language's homepage, fetched once and again after a save is published (publish.ts). One that failed isn't kept.
 const homepages = new Map<string, Promise<Document>>();
-export const loadHomepage = (locale: string, again = false) => {
-  if (again || !homepages.has(locale))
-    homepages.set(locale, fetch(localePath(locale)).then((res) => res.text()).then((html) => new DOMParser().parseFromString(html, 'text/html')));
+const fetchHomepage = async (locale: string) => {
+  const response = await fetch(localePath(locale));
+  if (!response.ok) throw new Error(`${response.url}: ${response.status}`);
+  return new DOMParser().parseFromString(await response.text(), 'text/html');
+};
+export const loadHomepage = (locale: string) => {
+  if (!homepages.has(locale)) {
+    const homepage = fetchHomepage(locale);
+    homepages.set(locale, homepage);
+    homepage.catch(() => homepages.delete(locale));
+  }
   return homepages.get(locale)!;
 };
+export const forgetHomepages = () => homepages.clear();
 
 // Sveltia passes the language being previewed as the entry's `data`, and the site's other languages under `i18n`.
 const previewLocale = (entry: CustomPreviewTemplateProps['entry']) => {
