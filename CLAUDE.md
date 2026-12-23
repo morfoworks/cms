@@ -34,6 +34,13 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 
 After a change to any of these, the tag message says what each site must change.
 
+## Changing the admin's look
+
+- Take the lightest tool that works: a Sveltia theme variable, then CSS, then a script that clicks Sveltia's own button, then an edit to its code at build time.
+- Tie each rule to the markup it needs, and newer CSS to `@supports`, so that when an upgrade changes something Sveltia's plain version returns, not a broken one. List each new selector in `hooks.js`.
+- A button replaced by a click on something larger is hidden visually, not with `display: none`, so the keyboard still reaches it.
+- Before a release, look at it on the demo in light and dark, at phone width, in Greek and English, by keyboard, in Firefox, and with high contrast and reduced motion on.
+
 ## Releasing a change
 
 The demo (`morfoworks/demo`) is the test site: every version reaches it first, the way it will reach a client, through a version bump.
