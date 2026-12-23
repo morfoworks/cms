@@ -228,7 +228,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
          chosen, just the picture, which says "Αλλαγή" while you point at it, with a round × to remove it. Clicking either
          does what Sveltia's own "Περιήγηση" or "Αντικατάσταση" button does (script below); those buttons stay in the page,
          out of sight, so the keyboard still reaches them. No "Αρχείο" label, no file path, no paste button, and no
-         description field until there is a photo to describe. */
+         description field (`alt`) until there is a photo to describe. */
       body section.field[data-field-type='image'] {
         & > header {
           display: none;
@@ -420,7 +420,7 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           transition: opacity 0.2s;
         }
       }
-      body section.field[data-field-type='image']:has(.empty) ~ section.field {
+      body section.field[data-field-type='image']:has(.empty) ~ section.field[data-key-path$='.alt'] {
         display: none;
       }
       /* Lists: no "3 Ωράριο" summary or expand/collapse-all row, since the label above already names the list.

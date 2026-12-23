@@ -27,7 +27,7 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 
 - Languages: the first in `locales` is served at `/`, each other under `/<locale>/`.
 - In `config.yml`, a file entry named `content` holding the homepage's fields, which is what gets the live preview.
-- In `config.yml`, an optional photo as a required group with an optional `src` (the demo's `hero.image`), and a schema that takes an empty `src` as no photo (`optionalImage` in the demo's `site.ts`). Sveltia puts a tick box above an optional group, and gives a required photo no × to remove it.
+- In `config.yml`, an optional photo as a required group with an optional `src` (the demo's `hero.image`), and a schema that takes an empty `src` as no photo (`optionalImage` in the demo's `site.ts`). Sveltia puts a tick box above an optional group, and gives a required photo no × to remove it. Name the photo's description `alt` and put it after the photo: the form hides it until there is a photo.
 - In `config.yml`, `type: email` or `type: url` on a text field the schema checks as one, and a schema that takes an optional text as missing (`alt` in the demo's `site.ts`): Sveltia leaves an empty optional field out of the file. A value the form accepts and the build refuses stops the site publishing.
 - Every client-editable element of the homepage marked with the `data-cms*` attributes listed at the top of `preview.ts`. Plain-text paragraphs split on blank lines, as the preview splits them.
 
