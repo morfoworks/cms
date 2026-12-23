@@ -57,36 +57,43 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
         max-width: none;
       }
 
-      /* A calmer editor: system font, blue accent, borderless cards, soft filled fields.
-         Mostly Sveltia's own theme variables; high-contrast mode is left as Sveltia made it.
-         `html:root` outranks Sveltia's theme blocks, `body` its component styles. */
-      html:root:not([data-contrast='more']) {
-        --sui-font-family-default: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-        --sui-control-medium-border-radius: 8px;
-        --sui-button-small-border-radius: 6px;
-        --sui-textbox-border-radius: 8px;
-        --sui-textbox-border-width: 1px;
-        --sui-focus-ring-color: rgb(from var(--sui-primary-accent-color) r g b / 45%);
+      /* A calmer editor: system font, blue accent, borderless cards, soft filled fields. Mostly Sveltia's own theme
+         variables, and its own again when the system asks for more contrast: hairlines then take the text's colour, as
+         --separator is unset. `html:root[data-theme]` outranks Sveltia's theme blocks, `body` its component styles. */
+      :root {
         /* The ease-out of things that appear (menus, alerts, new list items). */
         --ease: cubic-bezier(0.32, 0.72, 0, 1);
-
-        &[data-theme='light'] {
+      }
+      :root[data-theme='light'] {
+        --fill: rgb(118 118 128 / 12%);
+        --fill-hover: rgb(118 118 128 / 18%);
+        --scroll-thumb: rgb(0 0 0 / 30%);
+      }
+      :root[data-theme='dark'] {
+        --fill: rgb(118 118 128 / 24%);
+        --fill-hover: rgb(118 118 128 / 32%);
+        --scroll-thumb: rgb(255 255 255 / 30%);
+      }
+      @media not (prefers-contrast: more) {
+        html:root[data-theme] {
+          --sui-font-family-default: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+          --sui-control-medium-border-radius: 8px;
+          --sui-button-small-border-radius: 6px;
+          --sui-textbox-border-radius: 8px;
+          --sui-textbox-border-width: 1px;
+          --sui-focus-ring-color: rgb(from var(--sui-primary-accent-color) r g b / 45%);
+        }
+        html:root[data-theme='light'] {
           --sui-primary-accent-color: #007aff;
           --sui-textbox-background-color: #fff;
           --sui-textbox-border-color: rgb(0 0 0 / 10%);
-          --fill: rgb(118 118 128 / 12%);
-          --fill-hover: rgb(118 118 128 / 18%);
           --separator: rgb(0 0 0 / 10%);
-          --scroll-thumb: rgb(0 0 0 / 30%);
         }
-        &[data-theme='dark'] {
+        html:root[data-theme='dark'] {
           --sui-primary-accent-color: #0a84ff;
           --sui-textbox-background-color: rgb(118 118 128 / 18%);
           --sui-textbox-border-color: rgb(255 255 255 / 6%);
-          --fill: rgb(118 118 128 / 24%);
-          --fill-hover: rgb(118 118 128 / 32%);
           --separator: rgb(255 255 255 / 10%);
-          --scroll-thumb: rgb(255 255 255 / 30%);
         }
       }
       /* Quiet scrollbars: thin, the thumb alone on a clear track. */
@@ -609,11 +616,13 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
           }
         }
       }
-      html:root:not([data-contrast='more']) dialog.dialog .footer .sui.button.primary:is([data-label^='Διαγραφή'], [data-label^='Delete']) {
-        border-color: transparent;
-        background: #ff3b30;
-        &:hover {
-          background: color-mix(in srgb, #ff3b30 88%, #000);
+      @media not (prefers-contrast: more) {
+        html:root[data-theme] dialog.dialog .footer .sui.button.primary:is([data-label^='Διαγραφή'], [data-label^='Delete']) {
+          border-color: transparent;
+          background: #ff3b30;
+          &:hover {
+            background: color-mix(in srgb, #ff3b30 88%, #000);
+          }
         }
       }
       /* Menus: a rounded, translucent panel, its choices inset and rounded. */
@@ -1384,17 +1393,19 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
       body .sui.switch > span {
         flex: none;
       }
-      html:root:not([data-contrast='more']) .sui.switch > span {
-        border: 0;
-        &::before {
-          width: calc(var(--sui-checkbox-height) - 4px);
-          height: calc(var(--sui-checkbox-height) - 4px);
-          background: #fff;
-          box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+      @media not (prefers-contrast: more) {
+        html:root[data-theme] .sui.switch > span {
+          border: 0;
+          &::before {
+            width: calc(var(--sui-checkbox-height) - 4px);
+            height: calc(var(--sui-checkbox-height) - 4px);
+            background: #fff;
+            box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+          }
         }
-      }
-      html:root:not([data-contrast='more']) .sui.switch[aria-checked='false'] > span {
-        background: var(--fill-hover);
+        html:root[data-theme] .sui.switch[aria-checked='false'] > span {
+          background: var(--fill-hover);
+        }
       }
       /* The editor's right-hand rail goes. Of its panels a one-page site only needs the first, the list of errors, and only
          while there are any (a language tab turns red, a field says what is wrong, or the open list has one: Sveltia doesn't
@@ -1569,6 +1580,13 @@ import { onePage, seed } from 'virtual:morfoworks-cms';
               background: color-mix(in srgb, var(--sui-primary-accent-color) 88%, #000);
             }
           }
+        }
+      }
+      /* With more contrast, a button needs its edge: these have only a fill. */
+      @media (prefers-contrast: more) {
+        #unsaved button,
+        body dialog .footer .sui.button.secondary {
+          border: 1px solid currentColor;
         }
       }
       /* Publishing after a save (publish.ts): a translucent card at the bottom centre that leaves
