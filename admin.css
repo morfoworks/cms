@@ -398,7 +398,7 @@ html[lang|='en'] body section.field[data-field-type='image'] {
     transition: opacity 0.2s;
   }
 }
-body section.field[data-field-type='image']:has(.empty) ~ section.field[data-key-path$='.alt'] {
+body section.field[data-field-type='image']:has(.empty) ~ section.field:is([data-key-path='alt'], [data-key-path$='.alt']) {
   display: none;
 }
 /* Lists: no "3 Ωράριο" summary or expand/collapse-all row, since the label above already names the list.
