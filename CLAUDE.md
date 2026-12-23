@@ -13,15 +13,14 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 ## Files
 
 - `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) and whether the site is one page as a virtual module, the Vite plugins, and `/admin/build.json` (the time of the commit each build is made from; not on the demo).
-- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, draft backups on) and adds the unsaved-changes dialog and photo-field clicks.
-- `admin.css`: its look, over Sveltia's (lists and search results, the editor, the photos, settings, menus, dialogs, toasts). While a field has an error, Sveltia's own button for its list of errors sits beside Save, and the list covers the preview. With the system's high contrast on, Sveltia's colours stay.
+- `admin.astro`: the admin page. It sets Sveltia's preferences (Greek on a first visit, draft backups on) and its `theme` option (the blue, the font, the corners), and adds the unsaved-changes dialog and photo-field clicks.
+- `admin.css`: its look, over Sveltia's (lists and search results, the editor, the photos, settings, menus, dialogs, toasts). Sveltia's theme variables are named once, in the block near the top, each with a fallback; the rest of the file uses our names. While a field has an error, Sveltia's own button for its list of errors sits beside Save, and the list covers the preview. With the system's high contrast on, Sveltia's colours stay.
 - `preview.ts`: the live preview of the site's real homepage.
 - `publish.ts`: after a save, a card showing publishing until the site's `build.json` has the save, then "Δημοσιεύτηκε". It hooks Sveltia's `preSave`/`postSave` events, not its markup.
 - `thumbnail.ts`: the picture of the homepage on the pages list, only where `config.yml` has nothing else to edit (any other site gets a list of rows), laid over Sveltia's row by a CSS anchor rather than put in its markup.
-- `words.js`: Sveltia's wording for a client, in Greek and English (photos are "εικόνες", pages "Σελίδες", a draft backup "αλλαγές που δεν αποθηκεύτηκαν"), and no banner offering to switch to the browser's language.
+- `words.js`: Sveltia's wording for a client, in Greek and English (photos are "εικόνες", pages "Σελίδες", a draft backup "αλλαγές που δεν αποθηκεύτηκαν"), what Sveltia's Greek still lacks, and no banner offering to switch to the browser's language.
 - `language-picker.js`: on a phone, where Sveltia shows the form or the preview, picking a language in the preview keeps the preview open. It edits Sveltia's code at build time.
 - `client-settings.js`: which CMS settings a client sees (account, appearance, language, accessibility). An account with the admin role on the login Worker sees them all. It edits Sveltia's code at build time.
-- `hooks.js`: the Sveltia selectors `admin.astro` and `admin.css` rely on, which the demo's `pnpm test:cms` looks for.
 - `package.json`: pins `@sveltia/cms` to an exact version.
 
 ## What a site must provide
@@ -36,8 +35,8 @@ After a change to any of these, the tag message says what each site must change.
 
 ## Changing the admin's look
 
-- Take the lightest tool that works: a Sveltia theme variable, then CSS, then a script that clicks Sveltia's own button, then an edit to its code at build time.
-- Tie each rule to the markup it needs, and newer CSS to `@supports`, so that when an upgrade changes something Sveltia's plain version returns, not a broken one. List each new selector in `hooks.js`.
+- Take the lightest tool that works: Sveltia's `theme` option, then one of its theme variables, then CSS, then a script that clicks Sveltia's own button, then an edit to its code at build time.
+- Tie each rule to the markup it needs, and newer CSS to `@supports`, so that when an upgrade changes something Sveltia's plain version returns, not a broken one. The demo's `pnpm test:cms` has to open whatever a new rule is for, or it reports the rule as matching nothing.
 - A button replaced by a click on something larger is hidden visually, not with `display: none`, so the keyboard still reaches it.
 - Before a release, look at it on the demo in light and dark, at phone width, in Greek and English, by keyboard, in Firefox, and with high contrast and reduced motion on.
 
@@ -55,7 +54,7 @@ The tag is the version. Every release bumps the patch number (v1.0.1, v1.0.2), n
 
 ## Upgrading Sveltia
 
-Change the pin in `package.json` and release as above. If the demo's hook check fails, it names what Sveltia renamed: fix that selector in `admin.css` or `admin.astro`, and in `hooks.js`. pnpm refuses package versions younger than its minimum release age, so a site installing a brand-new Sveltia either waits until it is old enough or lists it under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`.
+Change the pin in `package.json` and release as above. The demo's `pnpm test:cms` names each rule of `admin.css` that no longer matches anything, each variable that no longer has a value, and each feature of `admin.astro` that stopped: fix the selector, or the name in the block near the top of `admin.css`. Then look through the admin for new parts of Sveltia a client doesn't need, or that are still in English, which no test can name. pnpm refuses package versions younger than its minimum release age, so a site installing a brand-new Sveltia either waits until it is old enough or lists it under `minimumReleaseAgeExclude` in its `pnpm-workspace.yaml`.
 
 ## Trying a change locally
 
