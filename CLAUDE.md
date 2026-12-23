@@ -10,8 +10,6 @@ integrations: [cms({ locales: ['el', 'en'] })]
 
 The site keeps its own `public/admin/config.yml`: fields, backend, login.
 
-Before changing how the admin looks, behaves or is worded, read `DESIGN.md`: the principles, the look, and how to restyle Sveltia without breaking it.
-
 ## Files
 
 - `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) and whether the site is one page as a virtual module, the Vite plugins, and `/admin/build.json` (the time of the commit each build is made from; not on the demo).
@@ -35,6 +33,13 @@ Before changing how the admin looks, behaves or is worded, read `DESIGN.md`: the
 - Every client-editable element of the homepage marked with the `data-cms*` attributes listed at the top of `preview.ts`. Plain-text paragraphs split on blank lines, as the preview splits them.
 
 After a change to any of these, the tag message says what each site must change.
+
+## Changing the admin's look
+
+- Take the lightest tool that works: a Sveltia theme variable, then CSS, then a script that clicks Sveltia's own button, then an edit to its code at build time.
+- Tie each rule to the markup it needs, and newer CSS to `@supports`, so that when an upgrade changes something Sveltia's plain version returns, not a broken one. List each new selector in `hooks.js`.
+- A button replaced by a click on something larger is hidden visually, not with `display: none`, so the keyboard still reaches it.
+- Before a release, look at it on the demo in light and dark, at phone width, in Greek and English, by keyboard, in Firefox, and with high contrast and reduced motion on.
 
 ## Releasing a change
 
