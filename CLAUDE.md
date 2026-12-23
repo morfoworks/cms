@@ -10,6 +10,8 @@ integrations: [cms({ locales: ['el', 'en'] })]
 
 The site keeps its own `public/admin/config.yml`: fields, backend, login.
 
+Before changing how the admin looks, behaves or is worded, read `DESIGN.md`: the principles, the look, and how to restyle Sveltia without breaking it.
+
 ## Files
 
 - `index.js`: the integration. Adds the `/admin` route, the options (`locales`, `seed`) and whether the site is one page as a virtual module, the Vite plugins, and `/admin/build.json` (the time of the commit each build is made from; not on the demo).
