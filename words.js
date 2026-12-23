@@ -78,9 +78,22 @@ const greek = [
   ],
   ['Ας ξεκινήσουμε', 'Ξεκινήστε', 'button_label'],
 ];
+// What Sveltia has not translated yet, so its Greek shows it in English. Its own translation wins once there is one.
+const untranslated = {
+  close: 'Κλείσιμο',
+  preview_file: 'Προεπισκόπηση: {$name}',
+  search_in: 'Αναζήτηση σε',
+  all_contents: 'Όλες οι σελίδες',
+  search_all_contents: 'Αναζήτηση σε όλες τις σελίδες',
+  search_all_assets: 'Αναζήτηση σε όλες τις εικόνες',
+  searching_in_x: 'Αναζήτηση σε: {$target}.',
+};
 const english = [
   ['Contents', 'Pages', 'contents'],
   ['Assets', 'Images', 'assets'],
+  ['All Contents', 'All Pages'],
+  ['Search All Contents', 'Search All Pages'],
+  ['Search All Assets', 'Search All Images'],
   ['Draft backup saved.', 'Changes not saved. You can restore them next time.'],
   ['Restore Draft', 'Restore Changes?'],
   ['This entry has a backup from {$datetime}. Do you want to restore the edited draft?', 'You have changes from {$datetime} that weren’t saved.'],
@@ -122,7 +135,8 @@ export const clientWords = {
     if (id.includes('/@sveltia/cms/npm/') && code.includes('contents:`Contents`')) return reword(code, english).replace(languageOffer, 'return');
     if (/\/@sveltia\/cms\/locales\/en-\w+\.json$/.test(id)) return reword(code, english);
     if (!id.endsWith('/@sveltia/cms/locales/el.json')) return;
-    code = reword(code, greek);
+    // First in the file: of two entries with one key, JSON keeps the last.
+    code = reword(code, greek).replace('{', () => JSON.stringify(untranslated).replace(/}$/, ','));
     for (const [from, to] of photoPhrases) code = code.replaceAll(from, to);
     return code.replace(/(?<!\p{L})[Ππ]όρ(ος|ου|ο|οι|ων|ους)(?!\p{L})/gu, (word) => {
       const photo = photoWords[word.toLowerCase()];

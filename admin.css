@@ -1,4 +1,5 @@
-/* The look of the CMS on /admin/ (admin.astro). hooks.js lists the parts of Sveltia it relies on. */
+/* The look of the CMS on /admin/ (admin.astro). The demo's `pnpm test:cms` names any rule here that no longer matches
+   something of Sveltia's. */
 
 /* Sveltia has no setting for the editor layout: form fixed on the left, preview takes the rest, no swap or drag.
    Its panes carry an inline flex basis, hence !important. The demo's `pnpm test:cms` checks this still applies.
@@ -16,7 +17,7 @@
 .resizable-pane-group:has(.pane-wrapper > [data-mode='edit']) > .resizable-handle {
   width: 1px;
   border: 0;
-  background: var(--separator, var(--sui-secondary-border-color));
+  background: var(--separator, var(--line));
   pointer-events: none;
 }
 .swap-button {
@@ -28,9 +29,27 @@
   max-width: none;
 }
 
-/* A calmer editor: system font, blue accent, borderless cards, soft filled fields. Mostly Sveltia's own theme
-   variables, and its own again when the system asks for more contrast: hairlines then take the text's colour, as
-   --separator is unset. `html:root[data-theme]` outranks Sveltia's theme blocks, `body` its component styles. */
+/* Sveltia's theme variables, named once here and used by our names below, so a rename upstream is fixed in one place. The
+   fallbacks keep the page readable until then: a card or an alert with no background is see-through. */
+:root {
+  --background: var(--sui-color-background, Canvas);
+  --text: var(--sui-color-text, CanvasText);
+  --text-secondary: var(--sui-color-text-secondary, CanvasText);
+  --text-tertiary: var(--sui-color-text-tertiary, GrayText);
+  --line: var(--sui-color-border-secondary, currentColor);
+  --accent: var(--sui-color-accent, #007aff);
+  --error: var(--sui-color-error-text, #c00);
+  --ring: var(--sui-focus-ring-color, Highlight);
+  --field: var(--sui-textbox-background-color, Field);
+  --field-line: var(--sui-textbox-border-color, GrayText);
+  --font: var(--sui-font-family-body, system-ui, sans-serif);
+  --font-size: var(--sui-font-size-md, 15px);
+  --font-size-small: var(--sui-font-size-sm, 13px);
+  --switch-height: var(--sui-checkbox-height, 20px);
+}
+/* A calmer editor: borderless cards, soft filled fields. The blue, the font and the corners are Sveltia's `theme` option
+   (admin.astro). When the system asks for more contrast it keeps Sveltia's own look: hairlines then take the text's
+   colour, as --separator is unset. `html:root[data-theme]` outranks Sveltia's theme blocks, `body` its component styles. */
 :root {
   /* The ease-out of things that appear (menus, alerts, new list items). */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -47,21 +66,17 @@
 }
 @media not (prefers-contrast: more) {
   html:root[data-theme] {
-    --sui-font-family-default: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-    --sui-control-medium-border-radius: 8px;
-    --sui-button-small-border-radius: 6px;
-    --sui-textbox-border-radius: 8px;
     --sui-textbox-border-width: 1px;
-    --sui-focus-ring-color: rgb(from var(--sui-primary-accent-color) r g b / 45%);
+    --sui-focus-ring-color: rgb(from var(--accent) r g b / 45%);
+    /* Sveltia picks black or white by the accent's brightness, and this blue is just past its line. */
+    --sui-color-on-accent: #fff;
   }
   html:root[data-theme='light'] {
-    --sui-primary-accent-color: #007aff;
     --sui-textbox-background-color: #fff;
     --sui-textbox-border-color: rgb(0 0 0 / 10%);
     --separator: rgb(0 0 0 / 10%);
   }
   html:root[data-theme='dark'] {
-    --sui-primary-accent-color: #0a84ff;
     --sui-textbox-background-color: rgb(118 118 128 / 18%);
     --sui-textbox-border-color: rgb(255 255 255 / 6%);
     --separator: rgb(255 255 255 / 10%);
@@ -95,14 +110,14 @@ body :is(textarea, [contenteditable='true'], input:is(:not([type]), [type='text'
 /* List items and grouped fields (each opening-hours row, "Στοιχεία επιχείρησης"): tinted cards instead of boxes,
    a card inside a card one step deeper. Opaque, because a list's sticky toolbars paint the card's colour (--surface). */
 body :is(.item, .field-wrapper > .wrapper) {
-  --surface: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+  --surface: color-mix(in srgb, #767680 8%, var(--background));
   /* Inset of everything inside a card: fields and the item's own controls share one edge on each side. */
   --inset: 12px;
   border: 0;
   border-radius: 12px;
   background: var(--surface);
   & :is(.item, .field-wrapper > .wrapper) {
-    --surface: color-mix(in srgb, #767680 15%, var(--sui-primary-background-color));
+    --surface: color-mix(in srgb, #767680 15%, var(--background));
   }
   & .toolbar {
     background: var(--surface);
@@ -125,7 +140,7 @@ body :is(.item, .field-wrapper > .wrapper) {
   }
 }
 /* Top-level fields a little tighter too: the editor shares the screen with the preview. */
-body .content > section.field {
+body section.field:not(section.field section.field) {
   padding-block: 12px;
 }
 /* Two levels: a section title above each card, small grey field labels inside it.
@@ -138,9 +153,9 @@ body section.field > header {
   margin-bottom: 4px;
   & h4 {
     padding-inline-start: 9px;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     font-weight: 600;
-    color: var(--sui-primary-foreground-color);
+    color: var(--text);
   }
   & .menu-button {
     margin-block: -4px;
@@ -151,8 +166,8 @@ body section.field > header {
   }
   & h4::after {
     margin-inline-start: 6px;
-    font-weight: var(--sui-font-weight-normal);
-    color: var(--sui-tertiary-foreground-color);
+    font-weight: 400;
+    color: var(--text-tertiary);
   }
 }
 /* Optional: a field Sveltia doesn't mark required, unless it is read-only (copied from the first language), which
@@ -187,9 +202,9 @@ html[lang|='en'] {
   }
 }
 body :is(.item, .field-wrapper > .wrapper) section.field > header h4 {
-  font-size: var(--sui-font-size-small);
+  font-size: var(--font-size-small);
   font-weight: 500;
-  color: var(--sui-secondary-foreground-color);
+  color: var(--text-secondary);
 }
 /* Hint right under its field; no empty footer space when there is none. */
 body section.field .field-wrapper + .footer {
@@ -217,21 +232,21 @@ body section.field[data-field-type='image'] {
     margin: 5px;
     cursor: pointer;
     &:is(:focus, :has(:focus)) {
-      outline: 2px solid var(--sui-focus-ring-color);
+      outline: 2px solid var(--ring);
       outline-offset: 3px;
     }
   }
   & .empty {
     height: 120px;
     gap: 6px;
-    border: 1px solid var(--sui-textbox-border-color);
+    border: 1px solid var(--field-line);
     border-radius: 12px;
-    background: var(--sui-textbox-background-color);
-    color: var(--sui-primary-accent-color);
-    font-size: var(--sui-font-size-default);
+    background: var(--field);
+    color: var(--accent);
+    font-size: var(--font-size);
     font-weight: 500;
     &:not(.disabled):hover {
-      background: color-mix(in srgb, var(--sui-primary-accent-color) 6%, var(--sui-textbox-background-color));
+      background: color-mix(in srgb, var(--accent) 6%, var(--field));
     }
     & > .icon {
       position: relative;
@@ -251,9 +266,9 @@ body section.field[data-field-type='image'] {
     }
     &::after {
       order: 2;
-      color: var(--sui-tertiary-foreground-color);
-      font-size: var(--sui-font-size-small);
-      font-weight: var(--sui-font-weight-normal);
+      color: var(--text-tertiary);
+      font-size: var(--font-size-small);
+      font-weight: 400;
     }
     @media (hover: hover) {
       &::after {
@@ -284,7 +299,12 @@ body section.field[data-field-type='image'] {
     border-radius: 12px;
     background: none;
     overflow: hidden;
-    & > .preview {
+    /* Sveltia's button that shows the photo full size: a click goes through it to the picture, the keyboard still gets it. */
+    & .thumbnail {
+      display: block;
+      pointer-events: none;
+    }
+    & .preview {
       display: block;
       width: auto !important;
       max-width: 100%;
@@ -325,7 +345,7 @@ body section.field[data-field-type='image'] {
     &:has(img:not([src])) {
       width: 120px;
       height: 120px;
-      background: var(--sui-textbox-background-color);
+      background: var(--field);
       & img {
         width: 100% !important;
         height: 100% !important;
@@ -425,10 +445,10 @@ body .item > .header {
   }
   & .center,
   & button {
-    color: color-mix(in srgb, var(--sui-tertiary-foreground-color) 55%, transparent);
+    color: color-mix(in srgb, var(--text-tertiary) 55%, transparent);
   }
   & button:hover {
-    color: var(--sui-tertiary-foreground-color);
+    color: var(--text-tertiary);
   }
 }
 /* Each item is a row: the chevron first, then the drag
@@ -484,8 +504,8 @@ body .item:has(> .header > .start > button[aria-expanded]):has(> .item-body) {
   /* The name alone, on one line: no thumbnail (the last child is the text). */
   & .summary {
     padding: 0 8px 0 6px;
-    color: var(--sui-primary-foreground-color);
-    font-size: var(--sui-font-size-default);
+    color: var(--text);
+    font-size: var(--font-size);
     & > :not(:last-child) {
       display: none;
     }
@@ -501,11 +521,11 @@ body .item:has(> .header > .start > button[aria-expanded]):has(> .item-body) {
 body .sui.button.tertiary:not([role='radio']) {
   border-color: transparent;
   background: none;
-  color: var(--sui-primary-accent-color);
+  color: var(--accent);
   font-weight: 500;
   &:not(:disabled):is(:hover, :focus-visible, [aria-expanded='true']) {
     background: var(--fill);
-    color: var(--sui-primary-accent-color);
+    color: var(--accent);
   }
   &:not(:disabled):active {
     opacity: 0.6;
@@ -522,7 +542,7 @@ body dialog .footer {
     order: 1;
     border-color: transparent;
     background: var(--fill);
-    color: var(--sui-primary-foreground-color);
+    color: var(--text);
     &:not(:disabled):hover {
       background: var(--fill-hover);
     }
@@ -533,12 +553,12 @@ body dialog .footer {
 body dialog.dialog > .content {
   border: 0;
   border-radius: 14px;
-  background: var(--sui-primary-background-color);
+  background: var(--background);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 12%),
     0 24px 60px rgb(0 0 0 / 30%);
   :root[data-theme='dark'] & {
-    background: color-mix(in srgb, #767680 20%, var(--sui-primary-background-color));
+    background: color-mix(in srgb, #767680 20%, var(--background));
   }
   & > .header {
     border: 0;
@@ -561,7 +581,7 @@ body dialog.dialog[role='alertdialog'] > .content {
     padding: 0;
     & > .title {
       flex: 1;
-      font-size: var(--sui-font-size-default);
+      font-size: var(--font-size);
       white-space: normal;
     }
     & > .spacer {
@@ -572,8 +592,8 @@ body dialog.dialog[role='alertdialog'] > .content {
     margin: 0 0 14px;
     /* Sveltia's line height cuts the last line a pixel short, which would give two lines a scrollbar. */
     padding: 0 0 2px;
-    color: var(--sui-secondary-foreground-color);
-    font-size: var(--sui-font-size-small);
+    color: var(--text-secondary);
+    font-size: var(--font-size-small);
   }
   & > .footer {
     gap: 8px;
@@ -600,13 +620,13 @@ body dialog.dialog[role='alertdialog'] > .content {
 body .sui.popup > .content {
   border: 0;
   border-radius: 12px;
-  background: rgb(from var(--sui-primary-background-color) r g b / 85%);
+  background: rgb(from var(--background) r g b / 85%);
   backdrop-filter: saturate(180%) blur(20px);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 12%),
     0 8px 30px rgb(0 0 0 / 18%);
   :root[data-theme='dark'] & {
-    background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 85%);
+    background: rgb(from color-mix(in srgb, #767680 20%, var(--background)) r g b / 85%);
     box-shadow:
       0 0 0 0.5px rgb(255 255 255 / 10%),
       0 8px 30px rgb(0 0 0 / 40%);
@@ -634,8 +654,8 @@ body .logo ~ h1 {
 }
 /* Drop-downs, filled like the text fields. */
 body .sui.combobox > [role='combobox']:not([aria-invalid='true']) {
-  border-color: var(--sui-textbox-border-color);
-  background: var(--sui-textbox-background-color);
+  border-color: var(--field-line);
+  background: var(--field);
 }
 /* Toasts: the card of #publish below, only the icon coloured. On a phone the button goes under the text. */
 body .sui.toast:has(.alert) {
@@ -647,14 +667,14 @@ body .sui.toast .sui.alert {
   padding: 12px 14px;
   border: 0;
   border-radius: 14px;
-  background: rgb(from var(--sui-primary-background-color) r g b / 82%);
+  background: rgb(from var(--background) r g b / 82%);
   backdrop-filter: saturate(180%) blur(20px);
-  color: var(--sui-primary-foreground-color);
+  color: var(--text);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 12%),
     0 8px 30px rgb(0 0 0 / 18%);
   :root[data-theme='dark'] & {
-    background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 82%);
+    background: rgb(from color-mix(in srgb, #767680 20%, var(--background)) r g b / 82%);
   }
   &.error > .icon {
     color: #ff3b30;
@@ -665,7 +685,7 @@ body .sui.toast .sui.alert {
   & > button {
     border: 0;
     background: var(--fill);
-    color: var(--sui-primary-accent-color);
+    color: var(--accent);
     font-weight: 500;
   }
   @media (width < 768px) {
@@ -715,8 +735,8 @@ body :is(.grid-view .grid-body:not(.subfolders) .grid-row, dialog .listbox.grid 
   & :is(.grid-cell.title, .name) {
     height: var(--name-height);
     padding: 0 4px;
-    color: var(--sui-secondary-foreground-color);
-    font-size: var(--sui-font-size-small);
+    color: var(--text-secondary);
+    font-size: var(--font-size-small);
     line-height: var(--name-height);
     text-align: center;
     & .label {
@@ -733,7 +753,7 @@ body :is(.grid-view .grid-body:not(.subfolders) .grid-row, dialog .listbox.grid 
     }
   }
   &:is([aria-selected='true'], :has(button[aria-checked='true'])) .preview {
-    outline-color: var(--sui-primary-accent-color);
+    outline-color: var(--accent);
   }
 }
 /* The picker's list view: each photo a small rounded tile before its name, all the same size. */
@@ -763,7 +783,7 @@ body dialog .listbox:not(.grid) .option > button:has(> .preview) {
 body dialog .listbox.grid .option > button {
   outline: 0 !important;
   &:is([aria-selected='true'], :focus-visible) .preview {
-    outline-color: var(--sui-primary-accent-color);
+    outline-color: var(--accent);
   }
 }
 /* The tick box sits on the photo, 8px in from its bottom-right corner: a white ring
@@ -782,7 +802,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
   &:focus-visible {
     outline: 0;
     & .preview {
-      outline-color: var(--sui-focus-ring-color);
+      outline-color: var(--ring);
     }
   }
   /* A post without a photo keeps its place as a grey tile. Its last cell is for a workflow the sites don't use. */
@@ -821,14 +841,14 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
     }
     & button[aria-checked='true'] {
       border-color: #fff;
-      background: var(--sui-primary-accent-color);
+      background: var(--accent);
     }
   }
 }
 /* A clicked photo is what Download and Delete act on, and the info panel shows, so it gets the ring too, unless some
    are ticked: then the buttons act on those. */
 #assets-container .grid-view:not(:has(button[aria-checked='true'])) .grid-body:not(.subfolders) .grid-row:focus .preview {
-  outline-color: var(--sui-primary-accent-color);
+  outline-color: var(--accent);
 }
 @media (hover: hover) {
   body .grid-view .grid-body:not(.subfolders):not(:has(button[aria-checked='true'])) .grid-row:not(:hover, :focus-within) .grid-cell.checkbox {
@@ -843,7 +863,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
   width: auto;
   margin-block: 8px;
   border-radius: 12px;
-  background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+  background: color-mix(in srgb, #767680 8%, var(--background));
   overflow: clip;
   /* Sveltia insets the list on a wide screen only. */
   @media (width < 768px) {
@@ -853,7 +873,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
     display: block;
   }
   & [role='row']:has(> [role='gridcell']) {
-    --text: 16px;
+    --text-start: 16px;
     position: relative;
     display: flex;
     align-items: center;
@@ -862,21 +882,21 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
     padding-inline: 16px 12px;
     /* The tick box keeps its place under Sveltia's "select all" one. */
     &:has(> .checkbox) {
-      --text: 52px;
+      --text-start: 52px;
       padding-inline-start: 0;
     }
     /* A photo, or a post with one, starts with it. */
     &:has(> .image > .preview) {
-      --text: 60px;
+      --text-start: 60px;
       &:has(> .checkbox) {
-        --text: 96px;
+        --text-start: 96px;
       }
     }
     &:hover:not([aria-selected='true']) {
       background: var(--fill);
     }
     &:focus-visible {
-      outline: 3px solid var(--sui-focus-ring-color);
+      outline: 3px solid var(--ring);
       outline-offset: -3px;
       border-radius: 12px;
     }
@@ -884,13 +904,13 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
     & + [role='row']::before {
       content: '';
       position: absolute;
-      inset: 0 0 auto var(--text);
+      inset: 0 0 auto var(--text-start);
       height: 1px;
       background: var(--separator, currentColor);
     }
     &::after {
       content: 'chevron_right' / '';
-      color: var(--sui-tertiary-foreground-color);
+      color: var(--text-tertiary);
       font-family: 'Material Symbols Outlined';
       font-size: 20px;
       line-height: 1;
@@ -934,13 +954,13 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
    place before the name. */
 #page-container .results .list-view [role='grid'] [role='row'] {
   & > .title {
-    color: var(--sui-primary-foreground-color);
+    color: var(--text);
   }
   & > .collection {
     order: 1;
     max-width: 40%;
     margin-inline: 12px 4px;
-    color: var(--sui-tertiary-foreground-color);
+    color: var(--text-tertiary);
     text-overflow: ellipsis;
     /* With one page and its photos, every result would name the same place. */
     .one-page & {
@@ -958,7 +978,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
   margin: 8px 16px;
   padding: 0;
   border-radius: 12px;
-  background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+  background: color-mix(in srgb, #767680 8%, var(--background));
   overflow: clip;
   & > .divider {
     display: none;
@@ -984,7 +1004,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
       margin: 0;
       padding: 0 12px 0 16px;
       border-radius: 0;
-      font-size: var(--sui-font-size-default);
+      font-size: var(--font-size);
       &:not(:disabled):is(:hover, :focus-visible) {
         background: var(--fill);
       }
@@ -995,7 +1015,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
       }
       &:has(> .icon)::after {
         content: 'chevron_right' / '';
-        color: var(--sui-tertiary-foreground-color);
+        color: var(--text-tertiary);
         font-family: 'Material Symbols Outlined';
         font-size: 20px;
         line-height: 1;
@@ -1008,8 +1028,8 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
   margin: 16px 32px 0;
   padding: 0;
   background: none;
-  color: var(--sui-secondary-foreground-color);
-  font-size: var(--sui-font-size-small);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
   font-weight: 500;
 }
 /* And for the sidebar on a phone, where it is a page: the collections, or the photo folders. */
@@ -1017,7 +1037,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
   body .primary-sidebar :is([role='tree'], [role='listbox']) .option-group > .inner {
     display: block;
     border-radius: 12px;
-    background: color-mix(in srgb, #767680 8%, var(--sui-primary-background-color));
+    background: color-mix(in srgb, #767680 8%, var(--background));
     overflow: clip;
     & > :is(.treeitem, .option) {
       position: relative;
@@ -1048,7 +1068,7 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
         }
         &::after {
           content: 'chevron_right' / '';
-          color: var(--sui-tertiary-foreground-color);
+          color: var(--text-tertiary);
           font-family: 'Material Symbols Outlined';
           font-size: 20px;
           line-height: 1;
@@ -1102,13 +1122,13 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
           0 12px 40px rgb(0 0 0 / 20%);
       }
       &:focus-visible::before {
-        outline: 3px solid var(--sui-focus-ring-color);
+        outline: 3px solid var(--ring);
         outline-offset: 3px;
       }
       &::after {
         content: var(--edit);
         margin-top: 4px;
-        color: var(--sui-primary-accent-color);
+        color: var(--accent);
         font: inherit;
         font-weight: 500;
       }
@@ -1124,7 +1144,12 @@ body .grid-view .grid-body:not(.subfolders) .grid-row {
     }
   }
   /* Its title only repeats the switch above it. On a phone the bar also holds the back button, so it stays. */
-  .one-page #collection-container > [role='toolbar']:not(:has(button)) {
+  .one-page #collection-container [role='toolbar'].primary:not(:has(button)) {
+    display: none;
+  }
+  /* A search's choice of where to look, as there is one place. On a phone it has a bar of its own. */
+  .one-page #page-container:has(.results) [role='toolbar'].primary .sui.select,
+  .one-page #page-container:has(.results) [role='toolbar'].secondary:has(.sui.select) {
     display: none;
   }
 }
@@ -1185,10 +1210,6 @@ body .resizable-pane:is(
 body .primary-sidebar .listbox:not(:has(.option ~ .option ~ .option, .option-group ~ .option-group)) .option:has(~ .option) {
   display: none;
 }
-/* The picker likewise needs no location list when the site's own photos are the only place to pick from. */
-body dialog .wrapper > .nav:not(:has(.option ~ .option, .option-group ~ .option-group)) {
-  display: none;
-}
 /* Switches (editor or photos, grid or list, a language, the preview) are segmented controls: a grey track,
    the chosen segment raised. Sveltia draws some as tabs, others as blue text. */
 body .sui.select-button-group {
@@ -1205,11 +1226,11 @@ body .sui.select-button-group {
     border: 0;
     border-radius: 7px !important;
     background: none;
-    color: var(--sui-primary-foreground-color);
+    color: var(--text);
     font-weight: 400;
     &[aria-checked='true'] {
       background: var(--segment);
-      color: var(--sui-primary-foreground-color);
+      color: var(--text);
       box-shadow:
         0 0 0 0.5px rgb(0 0 0 / 6%),
         0 1px 3px rgb(0 0 0 / 12%);
@@ -1268,7 +1289,7 @@ body .content-editor [role="toolbar"] h2:has(bdi + bdi) {
           outline: none;
         }
         &:focus-visible::before {
-          outline: 2px solid var(--sui-focus-ring-color);
+          outline: 2px solid var(--ring);
         }
       }
     }
@@ -1282,7 +1303,7 @@ body .sui.toolbar.primary {
     /* Sveltia keeps icon buttons square, which Firefox holds to even with a word inside. */
     aspect-ratio: auto;
     padding-inline: 14px;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     & .icon {
       display: none;
     }
@@ -1297,7 +1318,7 @@ body .sui.toolbar.primary {
 /* On a phone that switch is the bar along the bottom: a tab bar, each page an icon over its small name, the
    current one blue. */
 body .bottom-navigation {
-  --sui-bottom-navigation-border-color: var(--separator, var(--sui-secondary-border-color));
+  --sui-bottom-navigation-border-color: var(--separator, var(--line));
   & .sui.select-button-group {
     height: 100%;
     padding: 0;
@@ -1309,7 +1330,7 @@ body .bottom-navigation {
     gap: 2px;
     height: 100%;
     padding: 0;
-    color: var(--sui-secondary-foreground-color);
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 500;
     line-height: 1.2;
@@ -1320,7 +1341,7 @@ body .bottom-navigation {
     &[aria-checked='true'] {
       background: none;
       box-shadow: none;
-      color: var(--sui-primary-accent-color);
+      color: var(--accent);
     }
   }
 }
@@ -1338,10 +1359,10 @@ body .bottom-navigation {
       border: 0;
       background: none;
       box-shadow: none;
-      color: var(--sui-primary-accent-color);
+      color: var(--accent);
       &:not(:disabled):is(:hover, :focus) {
         background: none;
-        color: var(--sui-primary-accent-color);
+        color: var(--accent);
       }
       &:active {
         opacity: 0.5;
@@ -1368,8 +1389,8 @@ body .sui.switch > span {
   html:root[data-theme] .sui.switch > span {
     border: 0;
     &::before {
-      width: calc(var(--sui-checkbox-height) - 4px);
-      height: calc(var(--sui-checkbox-height) - 4px);
+      width: calc(var(--switch-height) - 4px);
+      height: calc(var(--switch-height) - 4px);
       background: #fff;
       box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
     }
@@ -1389,7 +1410,7 @@ body .content-editor .sidebar:has(> .sui.select-button-group.tabs) {
   & > .content {
     margin: 0;
     border: 0;
-    border-inline-start: 1px solid var(--separator, var(--sui-secondary-border-color));
+    border-inline-start: 1px solid var(--separator, var(--line));
     border-radius: 0;
   }
 }
@@ -1403,9 +1424,13 @@ body .content-editor > .body:has(.resizable-pane-group .pane-wrapper > [data-mod
     z-index: 2;
     inset-block: 0;
     inset-inline: calc(min(650px, 50%) + 1px) 0;
-    width: auto;
+    /* Sveltia sets its width inline, for the edge you can drag. */
+    width: auto !important;
     border: 0;
-    background: var(--sui-primary-background-color);
+    background: var(--background);
+  }
+  & > .sidebar > .handle {
+    display: none;
   }
 }
 @supports not (anchor-name: --save) {
@@ -1436,13 +1461,13 @@ body .content-editor > .body:has(.resizable-pane-group .pane-wrapper > [data-mod
       aspect-ratio: auto;
       padding-inline: 12px;
       border-radius: 8px !important;
-      background: rgb(from var(--sui-error-foreground-color) r g b / 12%);
-      color: var(--sui-error-foreground-color);
-      font-size: var(--sui-font-size-default);
+      background: rgb(from var(--error) r g b / 12%);
+      color: var(--error);
+      font-size: var(--font-size);
       font-weight: 500;
       &:is(:hover, [aria-checked='true']) {
-        background: rgb(from var(--sui-error-foreground-color) r g b / 20%);
-        color: var(--sui-error-foreground-color);
+        background: rgb(from var(--error) r g b / 20%);
+        color: var(--error);
         box-shadow: none;
       }
       & > .icon {
@@ -1500,29 +1525,29 @@ body .sui.popup > .content {
   padding: 20px 16px 16px;
   border: 0;
   border-radius: 14px;
-  background: var(--sui-primary-background-color);
-  color: var(--sui-primary-foreground-color);
+  background: var(--background);
+  color: var(--text);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 12%),
     0 24px 60px rgb(0 0 0 / 30%);
-  font-family: var(--sui-font-family-default);
+  font-family: var(--font);
   text-align: center;
   &::backdrop {
     background: rgb(0 0 0 / 20%);
   }
   /* Dark mode raises it onto a lighter grey. */
   :root[data-theme='dark'] & {
-    background: color-mix(in srgb, #767680 20%, var(--sui-primary-background-color));
+    background: color-mix(in srgb, #767680 20%, var(--background));
   }
   & h2 {
     margin: 0 0 6px;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     font-weight: 600;
   }
   & p {
     margin: 0 0 16px;
-    font-size: var(--sui-font-size-small);
-    color: var(--sui-secondary-foreground-color);
+    font-size: var(--font-size-small);
+    color: var(--text-secondary);
   }
   & form {
     display: grid;
@@ -1535,20 +1560,20 @@ body .sui.popup > .content {
     background: var(--fill);
     color: inherit;
     font: inherit;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     transition: background-color 0.2s;
     &:hover {
       background: var(--fill-hover);
     }
     &:focus-visible {
-      outline: 2px solid var(--sui-focus-ring-color);
+      outline: 2px solid var(--ring);
       outline-offset: 2px;
     }
     &[value='save'] {
-      background: var(--sui-primary-accent-color);
+      background: var(--accent);
       color: #fff;
       &:hover {
-        background: color-mix(in srgb, var(--sui-primary-accent-color) 88%, #000);
+        background: color-mix(in srgb, var(--accent) 88%, #000);
       }
     }
   }
@@ -1577,13 +1602,13 @@ body .sui.popup > .content {
   padding: 12px 14px 14px;
   overflow: hidden;
   border-radius: 14px;
-  background: rgb(from var(--sui-primary-background-color) r g b / 82%);
+  background: rgb(from var(--background) r g b / 82%);
   backdrop-filter: saturate(180%) blur(20px);
-  color: var(--sui-primary-foreground-color);
+  color: var(--text);
   box-shadow:
     0 0 0 0.5px rgb(0 0 0 / 12%),
     0 8px 30px rgb(0 0 0 / 18%);
-  font-family: var(--sui-font-family-default);
+  font-family: var(--font);
   &[hidden] {
     display: none;
   }
@@ -1594,7 +1619,7 @@ body .sui.popup > .content {
   & .icon {
     font-family: 'Material Symbols Outlined';
     font-size: 24px;
-    color: var(--sui-secondary-foreground-color);
+    color: var(--text-secondary);
     &::before {
       content: 'cloud_upload';
     }
@@ -1613,13 +1638,13 @@ body .sui.popup > .content {
   }
   & strong {
     display: block;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     font-weight: 600;
   }
   & p {
     margin: 2px 0 0;
-    font-size: var(--sui-font-size-small);
-    color: var(--sui-secondary-foreground-color);
+    font-size: var(--font-size-small);
+    color: var(--text-secondary);
   }
   & a,
   & button {
@@ -1628,9 +1653,9 @@ body .sui.popup > .content {
     border: 0;
     border-radius: 6px;
     background: var(--fill);
-    color: var(--sui-primary-accent-color);
+    color: var(--accent);
     font: inherit;
-    font-size: var(--sui-font-size-default);
+    font-size: var(--font-size);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
@@ -1639,7 +1664,7 @@ body .sui.popup > .content {
       background: var(--fill-hover);
     }
     &:focus-visible {
-      outline: 2px solid var(--sui-focus-ring-color);
+      outline: 2px solid var(--ring);
       outline-offset: 2px;
     }
   }
@@ -1654,7 +1679,7 @@ body .sui.popup > .content {
     background: var(--fill);
     & > div {
       height: 100%;
-      background: var(--sui-primary-accent-color);
+      background: var(--accent);
       transform: scaleX(0);
       transform-origin: left;
       transition: transform 3s linear;
@@ -1665,7 +1690,7 @@ body .sui.popup > .content {
   }
 }
 :root[data-theme='dark'] #publish {
-  background: rgb(from color-mix(in srgb, #767680 20%, var(--sui-primary-background-color)) r g b / 82%);
+  background: rgb(from color-mix(in srgb, #767680 20%, var(--background)) r g b / 82%);
   box-shadow:
     0 0 0 0.5px rgb(255 255 255 / 10%),
     0 8px 30px rgb(0 0 0 / 40%);

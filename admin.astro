@@ -204,7 +204,14 @@ import './admin.css';
       );
 
       CMS.registerPreviewTemplate('content', LivePreview);
-      CMS.init();
+      // The look Sveltia has options for; the rest is admin.css. It is added to the site's config.yml. When the system asks
+      // for more contrast, Sveltia keeps its own colours.
+      const theme = {
+        colors: { accent: { light: '#007aff', dark: '#0a84ff' } },
+        fonts: { body: 'Segoe UI Variable Text, Segoe UI, system-ui, sans-serif' },
+        border_radius: 8,
+      };
+      CMS.init({ config: matchMedia('(prefers-contrast: more)').matches ? {} : { theme } });
     </script>
   </body>
 </html>
