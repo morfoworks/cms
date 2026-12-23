@@ -20,7 +20,7 @@ const draw = async (homepage: Promise<Document>, saved?: Record<string, any>) =>
   }
 };
 
-export const showPublished = () => onePage && draw(loadHomepage(locales[0], true));
+export const drawPublished = () => onePage && draw(loadHomepage(locales[0]));
 
 if (onePage) {
   CMS.registerEventListener({
