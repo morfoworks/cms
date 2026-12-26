@@ -1,6 +1,13 @@
 /* The look of the CMS on /admin/ (admin.astro). The demo's `pnpm test:cms` names any rule here that no longer matches
    something of Sveltia's. */
 
+/* The login page is the site's: no "powered by" line, and "Use Admin Secret", which sets up a site on the login Worker,
+   only for us, at /admin/?setup (admin.astro). */
+.powered-by,
+html:not(.setup) form.additions > button.tertiary {
+  display: none !important;
+}
+
 /* Sveltia has no setting for the editor layout: form fixed on the left, preview takes the rest, no swap or drag.
    Its panes carry an inline flex basis, hence !important. The demo's `pnpm test:cms` checks this still applies.
    A pane is known by its own mode (`.pane-wrapper > [data-mode]`): the switch above each pane has a preview
