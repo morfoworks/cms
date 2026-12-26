@@ -28,6 +28,8 @@ import './admin.css';
         if (!prefs || typeof prefs !== 'object') prefs = { locale: 'el' };
         localStorage.setItem(key, JSON.stringify({ ...prefs, useDraftBackup: true }));
       }
+      // Shows the way to the login Worker's setup on the login page (admin.css).
+      document.documentElement.classList.toggle('setup', new URLSearchParams(location.search).has('setup'));
     </script>
   </head>
   <body class:list={{ 'one-page': onePage }}>
