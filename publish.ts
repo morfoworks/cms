@@ -1,5 +1,5 @@
-// After a save, how publishing is going: a quiet card at the bottom of the page that
-// never blocks editing, until the site is live with the change.
+// After a save, how publishing is going, until the site is live with the change: a quiet card at the bottom of the
+// page, or in the editor only a thin bar across the top of the screen (admin.css), so it never covers the form.
 //
 // Sveltia commits each save to the repo and Cloudflare Pages rebuilds the site, usually in about 40 seconds; Sveltia
 // shows that only in its editorial workflow, which the sites don't use. Each build carries /admin/build.json
@@ -98,6 +98,7 @@ const track = async () => {
         localStorage.removeItem(key);
         // Found live on a later visit: old news.
         if (late) break;
+        bar.style.transitionDuration = '0.3s'; // until the next save clears it
         bar.style.transform = 'scaleX(1)';
         await sleep(300);
         show('done');
