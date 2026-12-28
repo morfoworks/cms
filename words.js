@@ -63,11 +63,32 @@ const greek = [
   ['Το αντίγραφο ασφαλείας προσχεδίου διαγράφηκε.', 'Οι αλλαγές απορρίφθηκαν.'],
   ['Παρακαλούμε εισαγάγετε ένα έγκυρο URL.', 'Ο σύνδεσμος πρέπει να αρχίζει με https://'],
   ['Παρακαλούμε εισαγάγετε μια έγκυρη διεύθυνση email.', 'Ελέγξτε τη διεύθυνση email, π.χ. info@example.gr'],
+  // Warnings: a few words on what is wrong and what it stops.
+  [
+    'Είστε εκτός σύνδεσης. Μπορείτε να συνεχίσετε την επεξεργασία, αλλά οι αλλαγές σας δεν μπορούν να αποθηκευτούν μέχρι να συνδεθείτε ξανά στο διαδίκτυο.',
+    'Είστε εκτός σύνδεσης. Δεν γίνεται αποθήκευση.',
+  ],
+  [
+    'Είστε εκτός σύνδεσης. Το περιεχόμενο είναι από την τελευταία σας επίσκεψη και οι αλλαγές σας δεν μπορούν να αποθηκευτούν μέχρι να συνδεθείτε ξανά στο διαδίκτυο.',
+    'Είστε εκτός σύνδεσης. Δεν γίνεται αποθήκευση.',
+  ],
+  ['Είστε εκτός σύνδεσης. Οι δυνατότητες που χρειάζονται σύνδεση στο διαδίκτυο δεν είναι διαθέσιμες.', 'Είστε εκτός σύνδεσης.'],
   ['Επανασύνδεση με το {$service}…', 'Επανασύνδεση…'],
   [
     'Δεν ήταν δυνατή η σύνδεση με το {$service}. Το περιεχόμενο είναι από την τελευταία σας επίσκεψη και οι αλλαγές σας δεν μπορούν ακόμη να αποθηκευτούν.',
-    'Δεν υπάρχει σύνδεση. Βλέπετε το περιεχόμενο από την τελευταία σας επίσκεψη και οι αλλαγές σας δεν μπορούν ακόμη να αποθηκευτούν.',
+    'Δεν υπάρχει σύνδεση. Δεν γίνεται αποθήκευση.',
   ],
+  [
+    'Ο χρήστης {$name} επεξεργάζεται αυτή την καταχώριση από τις {$time}, επομένως μπορείτε μόνο να την προβάλετε.',
+    'Επεξεργάζεται τώρα τη σελίδα ο χρήστης {$name}.',
+  ],
+  ['Επεξεργάζεστε αυτή την καταχώριση σε άλλη καρτέλα, επομένως εδώ μπορείτε μόνο να την προβάλετε.', 'Η σελίδα είναι ανοιχτή σε άλλη καρτέλα.'],
+  ['Ο χρήστης {$name} ανέλαβε αυτή την καταχώριση, επομένως τώρα μπορείτε μόνο να την προβάλετε.', 'Την επεξεργασία ανέλαβε ο χρήστης {$name}.'],
+  ['Ο χρήστης {$name} άλλαξε αυτή την καταχώριση στις {$date}, αφού την ανοίξατε.', 'Ο χρήστης {$name} άλλαξε τη σελίδα.'],
+  ['Αυτή η καταχώριση άλλαξε στο repository αφού την ανοίξατε.', 'Η σελίδα άλλαξε αφού την ανοίξατε.'],
+  ['Αυτή η καταχώριση διαγράφηκε από το repository αφού την ανοίξατε.', 'Η σελίδα διαγράφηκε αφού την ανοίξατε.'],
+  ['Αν αποθηκεύσετε τώρα, οι αλλαγές του άλλου χρήστη θα χαθούν.', 'Η αποθήκευση θα σβήσει εκείνες τις αλλαγές.'],
+  ['Επαναφόρτωση καταχώρισης', 'Επαναφόρτωση'],
   ['Επικύρωση', 'Σφάλματα', 'title'],
   ['Επικύρωση', 'Έλεγχος ξανά', 'validate'],
   ['Καλώς ήρθατε στην επίδειξη του Sveltia CMS', 'Δοκιμάστε ελεύθερα', 'title'],
@@ -106,11 +127,28 @@ const english = [
   ['Draft backup deleted.', 'Changes discarded.'],
   ['Please enter a valid URL.', 'The link must start with https://'],
   ['Please enter a valid email.', 'Check the email address, e.g. info@example.com'],
+  [
+    'You’re offline. You can keep editing, but your changes can’t be saved until you’re back online.',
+    'You’re offline. Changes can’t be saved yet.',
+  ],
+  [
+    'You’re offline. The content is from your last visit, and your changes can’t be saved until you’re back online.',
+    'You’re offline. Changes can’t be saved yet.',
+  ],
+  ['You’re offline. Features that need an internet connection aren’t available.', 'You’re offline.'],
   ['Reconnecting to {$service}…', 'Reconnecting…'],
   [
     'Couldn’t connect to {$service}. The content is from your last visit, and your changes can’t be saved yet.',
-    'No connection. You’re seeing the content from your last visit, and your changes can’t be saved yet.',
+    'No connection. Changes can’t be saved yet.',
   ],
+  ['{$name} has been editing this entry since {$time}, so you can only view it.', '{$name} is editing this page.'],
+  ['You’re editing this entry in another tab, so you can only view it here.', 'This page is open in another tab.'],
+  ['{$name} took over this entry, so you can only view it now.', '{$name} took over editing.'],
+  ['{$name} changed this entry on {$date}, after you opened it.', '{$name} changed this page.'],
+  ['This entry has been changed in the repository after you opened it.', 'This page changed after you opened it.'],
+  ['This entry has been deleted from the repository after you opened it.', 'This page was deleted after you opened it.'],
+  ['If you save now, their changes will be lost.', 'Saving will erase those changes.'],
+  ['Reload Entry', 'Reload'],
   ['Validation', 'Errors', 'title'],
   ['Validate', 'Check Again', 'validate'],
   ['Welcome to Sveltia CMS Demo', 'Try It Out', 'title'],
@@ -143,6 +181,8 @@ export const clientWords = {
   enforce: 'pre',
   transform(code, id) {
     if (id.includes('/@sveltia/cms/npm/') && code.includes('contents:`Contents`')) return reword(code, english).replace(languageOffer, 'return');
+    // The words of the login Worker's part of the CMS, in a chunk of their own.
+    if (id.includes('/@sveltia/cms/npm/') && code.includes('being_edited_by_you:`')) return reword(code, english);
     if (/\/@sveltia\/cms\/locales\/en-\w+\.json$/.test(id)) return reword(code, english);
     if (!id.endsWith('/@sveltia/cms/locales/el.json')) return;
     // First in the file: of two entries with one key, JSON keeps the last.
