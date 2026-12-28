@@ -1594,7 +1594,7 @@ body .sui.popup > .content {
 }
 /* Publishing after a save (publish.ts): a translucent card at the bottom centre that leaves
    the editor free. A thin bar along its bottom edge fills as the site is rebuilt; a green tick and "Προβολή" once
-   it is live. Sveltia's own toasts sit bottom right, or bottom centre on narrow screens, where this card moves up. */
+   it is live. In the editor only the bar shows (below). Sveltia's own toasts sit bottom right, or bottom centre on narrow screens, where this card moves up. */
 #publish {
   position: fixed;
   z-index: 99998;
@@ -1694,6 +1694,37 @@ body .sui.popup > .content {
   }
   &:is([data-state='done'], [data-state='unconfirmed']) .bar {
     display: none;
+  }
+}
+/* In the editor it is only its bar, across the top of the screen, so nothing covers the form: it fills, then fades once
+   the site is live. The words stay for screen readers. Only a save that was never confirmed still needs the card. */
+body:has(.content-editor) #publish:not([data-state='unconfirmed']) {
+  display: block;
+  inset: 0 0 auto;
+  width: auto;
+  height: 3px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: none;
+  &[hidden],
+  & .icon,
+  & a {
+    display: none;
+  }
+  & > div:not(.bar) {
+    position: absolute;
+    opacity: 0;
+  }
+  & .bar {
+    display: block;
+    inset: 0;
+    transition: opacity 0.4s var(--ease) 0.3s;
+  }
+  &[data-state='done'] .bar {
+    opacity: 0;
   }
 }
 :root[data-theme='dark'] #publish {
