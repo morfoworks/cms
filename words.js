@@ -63,6 +63,11 @@ const greek = [
   ['Το αντίγραφο ασφαλείας προσχεδίου διαγράφηκε.', 'Οι αλλαγές απορρίφθηκαν.'],
   ['Παρακαλούμε εισαγάγετε ένα έγκυρο URL.', 'Ο σύνδεσμος πρέπει να αρχίζει με https://'],
   ['Παρακαλούμε εισαγάγετε μια έγκυρη διεύθυνση email.', 'Ελέγξτε τη διεύθυνση email, π.χ. info@example.gr'],
+  ['Επανασύνδεση με το {$service}…', 'Επανασύνδεση…'],
+  [
+    'Δεν ήταν δυνατή η σύνδεση με το {$service}. Το περιεχόμενο είναι από την τελευταία σας επίσκεψη και οι αλλαγές σας δεν μπορούν ακόμη να αποθηκευτούν.',
+    'Δεν υπάρχει σύνδεση. Βλέπετε το περιεχόμενο από την τελευταία σας επίσκεψη και οι αλλαγές σας δεν μπορούν ακόμη να αποθηκευτούν.',
+  ],
   ['Επικύρωση', 'Σφάλματα', 'title'],
   ['Επικύρωση', 'Έλεγχος ξανά', 'validate'],
   ['Καλώς ήρθατε στην επίδειξη του Sveltia CMS', 'Δοκιμάστε ελεύθερα', 'title'],
@@ -101,6 +106,11 @@ const english = [
   ['Draft backup deleted.', 'Changes discarded.'],
   ['Please enter a valid URL.', 'The link must start with https://'],
   ['Please enter a valid email.', 'Check the email address, e.g. info@example.com'],
+  ['Reconnecting to {$service}…', 'Reconnecting…'],
+  [
+    'Couldn’t connect to {$service}. The content is from your last visit, and your changes can’t be saved yet.',
+    'No connection. You’re seeing the content from your last visit, and your changes can’t be saved yet.',
+  ],
   ['Validation', 'Errors', 'title'],
   ['Validate', 'Check Again', 'validate'],
   ['Welcome to Sveltia CMS Demo', 'Try It Out', 'title'],
