@@ -522,6 +522,32 @@ body .item:has(> .header > .start > button[aria-expanded]):has(> .item-body) {
     }
   }
 }
+/* Under a finger the handle drags instead of scrolling the form, over the whole height of the row. */
+body .item > .header .drag-handle {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  &[data-touched] {
+    outline: none;
+  }
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px -6px;
+    }
+  }
+}
+/* The item under the finger (reorder.ts): lifted over the others, and solid where Sveltia fades the place of a drag. */
+body .item[data-lifted] {
+  opacity: 1;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 22%);
+}
+body .item-wrapper:has([data-lifted]) {
+  position: relative;
+  z-index: 1;
+}
 /* "Προσθήκη …": plain blue text: filled grey, inside a grey card, it would read as a second, muddier card.
    Pointing shows a faint fill so the target is clear with a mouse; pressing dims it; the text stays blue
    (Sveltia turns it black). */
