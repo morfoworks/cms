@@ -1,7 +1,7 @@
 // The Morfoworks CMS as an Astro integration: Sveltia on /admin/ (admin.astro) with its live preview of the homepage
 // (preview.ts), the publishing status after a save (publish.ts), the studio's Greek words for it (words.js), a language
-// picker that keeps the preview open on a phone (language-picker.js), and only the settings (client-settings.js) and
-// banners (banners.js) a client needs.
+// picker that keeps the preview open on a phone (language-picker.js), list items that reorder by touch (touch-handle.js,
+// reorder.ts), and only the settings (client-settings.js) and banners (banners.js) a client needs.
 // Each site keeps its own public/admin/config.yml.
 //
 //   integrations: [cms({ locales: ['el', 'en'], seed: '/seed/manifest.json' })]
@@ -16,6 +16,7 @@ import { parse } from 'yaml';
 import { fewerBanners } from './banners.js';
 import { clientSettings } from './client-settings.js';
 import { languagePicker } from './language-picker.js';
+import { touchHandle } from './touch-handle.js';
 import { clientWords } from './words.js';
 
 const id = 'virtual:morfoworks-cms';
@@ -55,7 +56,7 @@ export default function cms({ locales = ['el'], seed = null } = {}) {
         injectRoute({ pattern: '/admin', entrypoint: new URL('./admin.astro', import.meta.url) });
         updateConfig({
           vite: {
-            plugins: [options, clientWords, languagePicker, clientSettings, fewerBanners],
+            plugins: [options, clientWords, languagePicker, clientSettings, fewerBanners, touchHandle],
             // In dev, Vite pre-bundles dependencies without running plugins; leaving Sveltia out lets ours reach it there too.
             optimizeDeps: { exclude: ['@sveltia/cms'] },
             // The Sveltia bundle on /admin is ~2.6 MB by design; only warn about chunks bigger than that.

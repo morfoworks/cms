@@ -20,6 +20,7 @@ The site keeps its own `public/admin/config.yml`: fields, backend, login.
 - `thumbnail.ts`: the picture of the homepage on the pages list, only where `config.yml` has nothing else to edit (any other site gets a list of rows), laid over Sveltia's row by a CSS anchor rather than put in its markup.
 - `words.js`: Sveltia's wording for a client, in Greek and English (photos are "εικόνες", pages "Σελίδες", a draft backup "αλλαγές που δεν αποθηκεύτηκαν"), what Sveltia's Greek still lacks, and no banner offering to switch to the browser's language.
 - `language-picker.js`: on a phone, where Sveltia shows the form or the preview, picking a language in the preview keeps the preview open. It edits Sveltia's code at build time.
+- `touch-handle.js` and `reorder.ts`: reordering list items by touch. The first keeps the drag handle where there is no mouse (an edit to Sveltia's code at build time); the second turns a finger on it into the drag events Sveltia reorders by.
 - `client-settings.js`: which CMS settings a client sees (account, appearance, language, accessibility). An account with the admin role on the login Worker sees them all. It edits Sveltia's code at build time.
 - `banners.js`: takes out the banners a client can do nothing about (entry locks unavailable, a GitHub incident, Sveltia's own news). A banner stays only if it protects their work or they can act on it, and says so in one or two short sentences of their words, without naming GitHub or Sveltia. It edits Sveltia's code at build time.
 - `package.json`: pins `@sveltia/cms` to an exact version.
