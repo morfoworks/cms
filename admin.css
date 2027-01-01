@@ -1270,6 +1270,66 @@ body .sui.select-button-group {
     }
   }
 }
+/* On a phone Sveltia shows the form or the preview, and the way between them is one button, an eye. Drawn here as a
+   switch that names both, over the whole row, with the language at its end (phone-preview.ts keeps the place). The ⋮ beside
+   it goes: the one in the top bar has the same. */
+@media (width < 1024px) {
+  body .pane-wrapper > [data-mode] .header .sui.toolbar.secondary:has(> .inner > button[aria-pressed] > .icon) {
+    gap: 6px;
+    padding-inline: 10px;
+    & > .inner > :is(.spacer, .menu-button) {
+      display: none;
+    }
+    & .combobox {
+      order: 1;
+      min-width: 0;
+    }
+    & > .inner > button[aria-pressed] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(max-content, 1fr));
+      flex: 1;
+      gap: 0;
+      width: auto;
+      max-width: 400px;
+      height: 36px;
+      /* As in the top bar, for Firefox. */
+      aspect-ratio: auto;
+      margin-inline-end: auto;
+      padding: 2px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 13px;
+      & > .icon {
+        display: none;
+      }
+      &::before,
+      &::after {
+        display: grid;
+        place-items: center;
+        height: 32px;
+        border-radius: 7px;
+      }
+      &::before {
+        content: 'Επεξεργασία';
+      }
+      &::after {
+        content: attr(aria-label);
+      }
+      &[aria-pressed='false']::before,
+      &[aria-pressed='true']::after {
+        background: var(--segment);
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 6%),
+          0 1px 3px rgb(0 0 0 / 12%);
+      }
+    }
+  }
+  html[lang|='en'] body .pane-wrapper > [data-mode] .header .sui.toolbar.secondary > .inner > button[aria-pressed]:has(> .icon)::before {
+    content: 'Edit';
+  }
+}
 /* Between the list or grid switch and the info button, space instead of Sveltia's line (10px with their margins). */
 :is(#collection-container, #assets-container) [role='toolbar'] .divider[aria-orientation='vertical'] {
   width: 6px;
